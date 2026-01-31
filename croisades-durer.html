@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Durer — Le Royaume de sable (1099-1150)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=UnifrakturMaguntia&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --parchment: #f4e4c1;
+            --parchment-dark: #e8d4a8;
+            --ink: #2c1810;
+            --ink-light: #4a3728;
+            --blood: #8b2323;
+            --gold: #c9a227;
+            --islamic-green: #1a5c3a;
+            --islamic-blue: #1e4d6b;
+            --desert-sand: #e8dcc4;
+            --templar-red: #c41e3a;
+            --templar-white: #f5f5f0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Crimson Text', Georgia, serif;
+            background: linear-gradient(135deg, #1a0f0a 0%, #2c1810 50%, #1a0f0a 100%);
+            min-height: 100vh;
+            color: var(--ink);
+            line-height: 1.7;
+            font-size: 18px;
+        }
+        .title-screen {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+            background: 
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M50 10 L53 45 L90 50 L53 55 L50 90 L47 55 L10 50 L47 45 Z' fill='%23c9a227' opacity='0.08'/%3E%3C/svg%3E") center/200px repeat,
+                linear-gradient(135deg, #1a0f0a 0%, #2c1810 50%, #1a0f0a 100%);
+        }
+        .title-icon { font-size: 4rem; margin-bottom: 1.5rem; }
+        .title-main {
+            font-family: 'UnifrakturMaguntia', cursive;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            color: var(--parchment);
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
+            margin-bottom: 0.5rem;
+        }
+        .title-sub {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            color: var(--gold);
+            margin-bottom: 2rem;
+            letter-spacing: 0.2em;
+        }
+        .title-intro {
+            max-width: 700px;
+            color: var(--parchment-dark);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            font-style: italic;
+        }
+        .title-recap {
+            max-width: 600px;
+            background: rgba(201, 162, 39, 0.1);
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            color: var(--parchment-dark);
+            font-size: 0.95rem;
+            text-align: left;
+        }
+        .title-recap-header {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 0.75rem;
+        }
+        .btn-start {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            padding: 1rem 3rem;
+            background: linear-gradient(180deg, var(--blood), #5a1515);
+            color: var(--parchment);
+            border: 3px solid var(--gold);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+        .btn-start:hover {
+            background: linear-gradient(180deg, #a52a2a, var(--blood));
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(201, 162, 39, 0.4);
+        }
+        .game-container { display: none; max-width: 900px; margin: 0 auto; padding: 2rem; }
+        .game-container.active { display: block; }
+        
+        .perspective-indicator {
+            text-align: center;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+        }
+        .perspective-indicator.christian {
+            background: linear-gradient(90deg, var(--blood), #5a1515, var(--blood));
+            color: var(--parchment);
+        }
+        .perspective-indicator.muslim {
+            background: linear-gradient(90deg, var(--islamic-green), var(--islamic-blue), var(--islamic-green));
+            color: var(--desert-sand);
+        }
+        .perspective-indicator.templar {
+            background: linear-gradient(90deg, var(--templar-white), var(--templar-red), var(--templar-white));
+            color: var(--ink);
+        }
+        .perspective-indicator.poulain {
+            background: linear-gradient(90deg, var(--gold), #d4a84b, var(--gold));
+            color: var(--ink);
+        }
+        
+        .parchment {
+            background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+            border-radius: 8px;
+            padding: 2.5rem 3rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        .parchment::before {
+            content: '';
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 1px solid rgba(139, 35, 35, 0.15);
+            pointer-events: none;
+        }
+        .parchment.islamic {
+            background: linear-gradient(180deg, #f5f0e6 0%, var(--desert-sand) 100%);
+        }
+        .parchment.islamic::before { border-color: rgba(26, 92, 58, 0.2); }
+        .parchment.templar {
+            background: linear-gradient(180deg, var(--templar-white) 0%, #e8e8e0 100%);
+        }
+        .parchment.templar::before { border-color: rgba(196, 30, 58, 0.2); }
+        
+        .chapter-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--gold);
+        }
+        .parchment.islamic .chapter-header { border-bottom-color: var(--islamic-green); }
+        .parchment.templar .chapter-header { border-bottom-color: var(--templar-red); }
+        .chapter-number {
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            color: var(--blood);
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            margin-bottom: 0.5rem;
+        }
+        .parchment.islamic .chapter-number { color: var(--islamic-green); }
+        .parchment.templar .chapter-number { color: var(--templar-red); }
+        .chapter-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            color: var(--ink);
+            font-weight: 600;
+        }
+        
+        .narrative { text-align: justify; margin-bottom: 1.5rem; }
+        .highlight { color: var(--blood); font-weight: 600; }
+        .parchment.islamic .highlight { color: var(--islamic-green); }
+        .parchment.templar .highlight { color: var(--templar-red); }
+        .arabic-term { font-family: 'Amiri', serif; font-style: italic; color: var(--islamic-green); }
+        
+        .source-box {
+            background: linear-gradient(135deg, #f9f3e3 0%, #f0e6d0 100%);
+            border-left: 4px solid var(--gold);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            position: relative;
+        }
+        .parchment.islamic .source-box { border-left-color: var(--islamic-green); }
+        .parchment.templar .source-box { border-left-color: var(--templar-red); }
+        .source-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            color: var(--blood);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 0.75rem;
+        }
+        .parchment.islamic .source-label { color: var(--islamic-green); }
+        .parchment.templar .source-label { color: var(--templar-red); }
+        .source-text {
+            font-style: italic;
+            color: var(--ink-light);
+            margin-bottom: 0.75rem;
+            padding-left: 1rem;
+            border-left: 2px solid rgba(139, 35, 35, 0.2);
+        }
+        .source-ref { font-size: 0.85rem; color: var(--ink-light); text-align: right; }
+        .source-critical {
+            background: rgba(201, 162, 39, 0.1);
+            padding: 1rem;
+            margin-top: 1rem;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+        .source-critical-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+        .parchment.islamic .source-critical { background: rgba(26, 92, 58, 0.1); }
+        .parchment.islamic .source-critical-title { color: var(--islamic-green); }
+        
+        .sources-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        .source-column { padding: 1rem; border-radius: 4px; }
+        .source-column.christian {
+            background: rgba(139, 35, 35, 0.08);
+            border: 1px solid rgba(139, 35, 35, 0.2);
+        }
+        .source-column.muslim {
+            background: rgba(26, 92, 58, 0.08);
+            border: 1px solid rgba(26, 92, 58, 0.2);
+        }
+        .source-column-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid currentColor;
+        }
+        .source-column.christian .source-column-title { color: var(--blood); }
+        .source-column.muslim .source-column-title { color: var(--islamic-green); }
+        .source-column blockquote { font-style: italic; font-size: 0.95rem; margin-bottom: 0.5rem; }
+        .source-column cite { font-size: 0.8rem; color: var(--ink-light); }
+        
+        .info-card {
+            background: rgba(44, 24, 16, 0.05);
+            border: 1px solid rgba(139, 35, 35, 0.2);
+            border-radius: 4px;
+            padding: 1.25rem;
+            margin: 1.5rem 0;
+        }
+        .parchment.islamic .info-card {
+            background: rgba(26, 92, 58, 0.05);
+            border-color: rgba(26, 92, 58, 0.2);
+        }
+        .parchment.templar .info-card {
+            background: rgba(196, 30, 58, 0.05);
+            border-color: rgba(196, 30, 58, 0.2);
+        }
+        .info-card-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            color: var(--blood);
+            margin-bottom: 0.75rem;
+        }
+        .parchment.islamic .info-card-title { color: var(--islamic-green); }
+        .parchment.templar .info-card-title { color: var(--templar-red); }
+        .info-card-content { font-size: 0.95rem; }
+        
+        .choices-container { margin-top: 2rem; }
+        .choices-title {
+            font-family: 'Cinzel', serif;
+            text-align: center;
+            color: var(--ink);
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(180deg, #faf6ed 0%, #f0e6d0 100%);
+            border: 2px solid var(--ink-light);
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: left;
+            font-family: 'Crimson Text', serif;
+            font-size: 1.05rem;
+            color: var(--ink);
+            transition: all 0.3s ease;
+        }
+        .choice-btn:hover {
+            background: linear-gradient(180deg, #fff 0%, #faf6ed 100%);
+            border-color: var(--gold);
+            transform: translateX(5px);
+        }
+        
+        .stats-panel {
+            background: linear-gradient(180deg, #2c1810 0%, #1a0f0a 100%);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 1rem;
+        }
+        .stat-item { text-align: center; }
+        .stat-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+        .stat-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.25rem;
+        }
+        .stat-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+        .stat-fill.adaptation { background: linear-gradient(90deg, #c9a227, #e8c547); }
+        .stat-fill.faith { background: linear-gradient(90deg, #6b5b95, #a084ca); }
+        .stat-fill.power { background: linear-gradient(90deg, #8b2323, #c41e3a); }
+        .stat-fill.unity { background: linear-gradient(90deg, #2e8b57, #3cb371); }
+        .stat-value { font-size: 0.8rem; color: var(--parchment-dark); }
+        
+        .dialogue {
+            background: rgba(139, 35, 35, 0.05);
+            border-radius: 4px;
+            padding: 1.25rem;
+            margin: 1.5rem 0;
+        }
+        .parchment.islamic .dialogue { background: rgba(26, 92, 58, 0.05); }
+        .parchment.templar .dialogue { background: rgba(196, 30, 58, 0.05); }
+        .dialogue-speaker {
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+            color: var(--blood);
+            margin-bottom: 0.5rem;
+        }
+        .parchment.islamic .dialogue-speaker { color: var(--islamic-green); }
+        .parchment.templar .dialogue-speaker { color: var(--templar-red); }
+        .dialogue-text { font-style: italic; padding-left: 1rem; }
+        
+        .map-container {
+            background: linear-gradient(135deg, #e8dcc4 0%, #d4c4a8 100%);
+            border: 2px solid var(--ink-light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            text-align: center;
+        }
+        .map-title { font-family: 'Cinzel', serif; font-size: 1rem; color: var(--ink); margin-bottom: 1rem; }
+        .map-states {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            text-align: left;
+        }
+        .map-state {
+            padding: 0.75rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        .map-state.latin { background: rgba(139, 35, 35, 0.1); border-left: 3px solid var(--blood); }
+        .map-state.muslim { background: rgba(26, 92, 58, 0.1); border-left: 3px solid var(--islamic-green); }
+        .map-state-name { font-weight: 600; margin-bottom: 0.25rem; }
+        
+        .timeline { position: relative; padding-left: 2rem; margin: 1.5rem 0; }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, var(--gold), var(--blood));
+        }
+        .timeline-event {
+            position: relative;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: rgba(201, 162, 39, 0.05);
+            border-radius: 0 4px 4px 0;
+        }
+        .timeline-event::before {
+            content: '';
+            position: absolute;
+            left: -2rem; top: 50%;
+            transform: translateY(-50%);
+            width: 12px; height: 12px;
+            background: var(--gold);
+            border-radius: 50%;
+            border: 2px solid var(--parchment);
+        }
+        .timeline-event.danger::before { background: var(--blood); }
+        .timeline-date { font-family: 'Cinzel', serif; font-size: 0.8rem; color: var(--blood); margin-bottom: 0.25rem; }
+        .timeline-text { font-size: 0.95rem; }
+        
+        .templar-cross {
+            display: inline-block;
+            color: var(--templar-red);
+            font-size: 1.5rem;
+            margin-right: 0.5rem;
+        }
+        
+        .final-summary {
+            background: linear-gradient(135deg, #1a0f0a 0%, #2c1810 100%);
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 1.5rem 0;
+            color: var(--parchment);
+        }
+        .final-title { font-family: 'Cinzel', serif; font-size: 1.5rem; color: var(--gold); text-align: center; margin-bottom: 1.5rem; }
+        .final-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .final-stat { text-align: center; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 4px; }
+        .final-stat-value { font-family: 'Cinzel', serif; font-size: 1.8rem; color: var(--gold); }
+        .final-stat-label { font-size: 0.8rem; color: var(--parchment-dark); }
+        .final-text { text-align: center; font-style: italic; }
+        
+        .btn-continue {
+            display: block;
+            width: fit-content;
+            margin: 2rem auto 0;
+            padding: 0.75rem 2rem;
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            background: transparent;
+            color: var(--blood);
+            border: 2px solid var(--blood);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        .btn-continue:hover { background: var(--blood); color: var(--parchment); }
+        
+        .quiz-section { margin-top: 2rem; padding-top: 2rem; border-top: 2px solid var(--gold); }
+        .quiz-question { margin-bottom: 2rem; }
+        .quiz-question-text { font-weight: 600; margin-bottom: 1rem; }
+        .quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+        .quiz-option {
+            padding: 0.75rem 1rem;
+            background: rgba(255,255,255,0.5);
+            border: 1px solid var(--ink-light);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .quiz-option:hover { background: rgba(201, 162, 39, 0.2); }
+        .quiz-option.correct { background: rgba(46, 139, 87, 0.3); border-color: #2e8b57; }
+        .quiz-option.incorrect { background: rgba(139, 35, 35, 0.2); border-color: var(--blood); }
+        .quiz-feedback { margin-top: 1rem; padding: 1rem; border-radius: 4px; display: none; }
+        .quiz-feedback.show { display: block; }
+        .quiz-feedback.correct { background: rgba(46, 139, 87, 0.1); border-left: 4px solid #2e8b57; }
+        .quiz-feedback.incorrect { background: rgba(139, 35, 35, 0.1); border-left: 4px solid var(--blood); }
+        
+        .fade-in { animation: fadeIn 0.8s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        @media (max-width: 700px) {
+            .parchment { padding: 1.5rem; }
+            .sources-comparison, .map-states { grid-template-columns: 1fr; }
+            .stats-panel { grid-template-columns: repeat(2, 1fr); }
+        }
+    
+        /* Navigation entre épisodes */
+        .episode-navigation { display: flex; justify-content: space-between; align-items: center; max-width: 900px; margin: 2rem auto; padding: 1.5rem; background: linear-gradient(180deg, #2c1810 0%, #1a0f0a 100%); border-radius: 8px; gap: 1rem; flex-wrap: wrap; }
+        .nav-link { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; background: transparent; border: 2px solid var(--gold); border-radius: 4px; color: var(--gold); text-decoration: none; font-family: 'Cinzel', serif; font-size: 0.9rem; transition: all 0.3s ease; }
+        .nav-link:hover { background: var(--gold); color: var(--ink); }
+        .nav-link.disabled { opacity: 0.3; pointer-events: none; }
+        .nav-link.home { border-color: var(--parchment-dark); color: var(--parchment-dark); }
+        .nav-link.home:hover { background: var(--parchment-dark); color: var(--ink); }
+        .nav-current { text-align: center; color: var(--parchment-dark); font-size: 0.85rem; flex: 1; min-width: 150px; }
+        .nav-current strong { display: block; color: var(--gold); font-family: 'Cinzel', serif; font-size: 1rem; margin-bottom: 0.25rem; }
+        @media (max-width: 600px) { .episode-navigation { flex-direction: column; } .nav-link { width: 100%; justify-content: center; } }
+    </style>
+</head>
+<body>
+    <div class="title-screen" id="titleScreen">
+        <div class="title-icon">🏰⚔️</div>
+        <h1 class="title-main">Durer</h1>
+        <p class="title-sub">Le Royaume de sable — 1099-1150</p>
+        <div class="title-recap">
+            <div class="title-recap-header">📜 Précédemment...</div>
+            <p>Juillet 1099. Jérusalem est tombée. Le massacre a marqué les mémoires. Tu es Arnaud de Mézières — tu as survécu à trois ans de croisade. Maintenant, il faut construire un royaume au milieu d'un monde hostile. Mais comment faire durer ce qui semble si fragile ?</p>
+        </div>
+        <p class="title-intro">
+            Dans cet épisode final, tu vas découvrir la vie quotidienne dans les États latins, 
+            la naissance des Templiers, et les premières fissures qui annoncent la chute...
+        </p>
+        <button class="btn-start" onclick="startGame()">Construire le royaume</button>
+        <nav class="episode-navigation" style="margin-top: 2rem; background: transparent; padding: 1rem;">
+            <a href="croisades-marcher.html" class="nav-link">← Épisode 2</a>
+            <a href="index.html" class="nav-link home">🏠 Menu</a>
+            <span class="nav-link disabled">Fin de la trilogie</span>
+        </nav>
+    </div>
+    <div class="game-container" id="gameContainer"></div>
+
+    <script>
+        const gameState = {
+            currentScene: 0,
+            perspective: 'christian',
+            stats: { adaptation: 40, faith: 60, power: 50, unity: 30 },
+            choices: []
+        };
+
+        const scenes = [
+            // SCENE 0: Les États latins
+            {
+                perspective: "christian",
+                chapter: "Chapitre I",
+                title: "Quatre royaumes fragiles",
+                content: `
+                    <p class="narrative">Août 1099. La poussière des combats retombe. Tu regardes Jérusalem depuis les murailles. La ville est à vous — mais pour combien de temps ?</p>
+                    <p class="narrative">Godefroy de Bouillon a refusé le titre de roi. Il se fait appeler "Avoué du Saint-Sépulcre". Quand on lui propose une couronne d'or, il répond : <em>« Je ne porterai pas une couronne d'or là où le Christ a porté une couronne d'épines. »</em></p>
+                    
+                    <div class="map-container">
+                        <div class="map-title">Les États latins d'Orient — 1100</div>
+                        <div class="map-states">
+                            <div class="map-state latin">
+                                <div class="map-state-name">🏰 Royaume de Jérusalem</div>
+                                Capitale : Jérusalem<br>Roi : Godefroy, puis Baudouin Ier
+                            </div>
+                            <div class="map-state latin">
+                                <div class="map-state-name">🏰 Principauté d'Antioche</div>
+                                Prince : Bohémond de Tarente<br>La plus puissante
+                            </div>
+                            <div class="map-state latin">
+                                <div class="map-state-name">🏰 Comté d'Édesse</div>
+                                Comte : Baudouin de Boulogne<br>Le plus exposé
+                            </div>
+                            <div class="map-state latin">
+                                <div class="map-state-name">🏰 Comté de Tripoli</div>
+                                Comte : Raymond de Saint-Gilles<br>Fondé en 1109
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-card-title">📊 Le problème démographique</div>
+                        <div class="info-card-content">
+                            <strong>Population des États latins :</strong> ~250 000 habitants<br>
+                            <strong>Dont Francs :</strong> ~20 000 à 30 000 (moins de 10%)<br>
+                            <strong>Reste :</strong> Chrétiens orientaux, musulmans, juifs<br><br>
+                            <em>Une poignée de Francs domine une population qui leur est largement étrangère. Comment tenir ?</em>
+                        </div>
+                    </div>
+                `,
+                choices: [
+                    { text: "Continuer", next: 1 }
+                ]
+            },
+            // SCENE 1: Devenir un "Poulain"
+            {
+                perspective: "poulain",
+                chapter: "Chapitre I",
+                title: "Les Poulains — devenir oriental",
+                content: `
+                    <p class="narrative">Les années passent. Tu as reçu un petit fief près de Naplouse. Tu as épousé une Arménienne chrétienne — faute de femmes franques. Tes enfants naissent ici. Ils ne connaîtront jamais la France.</p>
+                    <p class="narrative">On vous appelle les <span class="highlight">"Poulains"</span> — les Francs nés en Orient. Et vous êtes... différents.</p>
+
+                    <div class="source-box">
+                        <div class="source-label">Source historique — Regard d'un nouveau croisé</div>
+                        <p class="source-text">« Les Francs qui vivent ici depuis longtemps se sont mêlés aux Syriens. Ils portent des vêtements orientaux, mangent leur nourriture, fréquentent les bains. Certains parlent arabe mieux que français. On dirait presque des Sarrasins baptisés. »</p>
+                        <p class="source-ref">— Foucher de Chartres, vers 1120</p>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-card-title">🛁 S'adapter pour survivre</div>
+                        <div class="info-card-content">
+                            Les Poulains adoptent les coutumes locales :<br><br>
+                            • <strong>Vêtements :</strong> Robes légères, turbans contre le soleil<br>
+                            • <strong>Nourriture :</strong> Épices, fruits, cuisine orientale<br>
+                            • <strong>Hygiène :</strong> Bains publics (les Francs d'Europe ne se lavent presque jamais)<br>
+                            • <strong>Médecine :</strong> Médecins arabes et juifs, bien plus compétents<br>
+                            • <strong>Alliances :</strong> Mariages avec des chrétiennes orientales, parfois accords avec des émirs
+                        </div>
+                    </div>
+
+                    <div class="source-box">
+                        <div class="source-label">Source arabe — Regard sur les Poulains</div>
+                        <p class="source-text">« Parmi les Franj, il en est qui se sont établis dans notre pays et ont fréquenté les musulmans. Ceux-là sont meilleurs que ceux qui viennent d'arriver de leur pays. Mais les nouveaux venus sont toujours des brutes. »</p>
+                        <p class="source-ref">— Usama ibn Munqidh, vers 1175</p>
+                        <div class="source-critical">
+                            <div class="source-critical-title">🔍 Regard critique</div>
+                            Usama distingue les Francs "acclimatés" des nouveaux croisés. Il montre qu'une certaine coexistence était possible — tout en maintenant son mépris culturel.
+                        </div>
+                    </div>
+
+                    <p class="narrative">Un jour, un chevalier fraîchement arrivé de France te regarde avec dégoût : « Tu vis comme un païen. Tu manges leur nourriture, tu portes leurs habits. Es-tu encore chrétien ? »</p>
+                `,
+                choices: [
+                    { text: "« Je survis. Toi, tu mourras de soif avant d'atteindre Jérusalem. »", next: 2, effects: { adaptation: +15, faith: -5 } },
+                    { text: "« Ma foi est intacte. Mais comprendre l'ennemi aide à le vaincre. »", next: 2, effects: { adaptation: +10, unity: +5 } },
+                    { text: "« Tu as peut-être raison... Je m'éloigne de ce que j'étais. »", next: 2, effects: { faith: +10, adaptation: -5 } }
+                ]
+            },
+            // SCENE 2: Coexistence au quotidien
+            {
+                perspective: "poulain",
+                chapter: "Chapitre II",
+                title: "Vivre ensemble ?",
+                content: `
+                    <p class="narrative">Dans ton fief, tu côtoies des populations diverses : chrétiens syriens, Arméniens, quelques musulmans restés sur leurs terres, des marchands juifs. La coexistence est... pragmatique.</p>
+
+                    <div class="sources-comparison">
+                        <div class="source-column christian">
+                            <div class="source-column-title">✝ Un seigneur franc</div>
+                            <blockquote>« Mes paysans musulmans cultivent la terre. Ils paient leurs impôts. Pourquoi les chasser ? Qui travaillerait à leur place ? »</blockquote>
+                        </div>
+                        <div class="source-column muslim">
+                            <div class="source-column-title">☪ Un paysan musulman</div>
+                            <blockquote>« Les Franj nous laissent nos mosquées. Ils prennent moins d'impôts que nos anciens seigneurs. Nous vivons. »</blockquote>
+                        </div>
+                    </div>
+
+                    <div class="source-box">
+                        <div class="source-label">Source historique — Une anecdote d'Usama</div>
+                        <p class="source-text">« Un jour, je voulus prier dans une petite mosquée à côté de l'église al-Aqsa. Des Templiers, qui étaient mes amis, m'y autorisèrent. Mais un Franc nouvellement arrivé me saisit et me tourna vers l'est en criant : "C'est ainsi qu'on prie !" Les Templiers le chassèrent et s'excusèrent : "C'est un étranger, il vient d'arriver." »</p>
+                        <p class="source-ref">— Usama ibn Munqidh, Kitab al-I'tibar</p>
+                        <div class="source-critical">
+                            <div class="source-critical-title">🔍 Que nous dit cette anecdote ?</div>
+                            Elle montre que les Francs établis en Orient avaient développé une forme de tolérance pragmatique, tandis que les nouveaux venus maintenaient une hostilité religieuse brutale.
+                        </div>
+                    </div>
+
+                    <p class="narrative">Mais cette coexistence a ses limites. Les musulmans n'ont pas le droit de porter des armes. Les mariages mixtes sont interdits. Et quand la guerre reprend, les tensions explosent.</p>
+
+                    <div class="dialogue">
+                        <p class="dialogue-speaker">Ton intendant arménien</p>
+                        <p class="dialogue-text">« Seigneur, les paysans musulmans du village voisin ont fui. Ils disent qu'une armée franque a massacré leurs cousins à l'est. Ils ont peur que vous fassiez pareil. »</p>
+                    </div>
+                `,
+                choices: [
+                    { text: "Les rassurer : « Je ne suis pas ces brutes. Qu'ils reviennent. »", next: 3, effects: { adaptation: +10, unity: +10 } },
+                    { text: "« Qu'ils partent. On ne peut pas faire confiance aux Sarrasins. »", next: 3, effects: { faith: +5, unity: -10 } },
+                    { text: "« Envoyez des hommes les chercher. J'ai besoin de leurs bras. »", next: 3, effects: { power: +10 } }
+                ]
+            },
+            // SCENE 3: Les Templiers
+            {
+                perspective: "templar",
+                chapter: "Chapitre III",
+                title: "Les Pauvres Chevaliers du Christ",
+                content: `
+                    <p class="narrative">1119. Une nouvelle institution naît à Jérusalem, qui va changer l'histoire : l'<span class="highlight">Ordre du Temple</span>.</p>
+                    <p class="narrative">Hugues de Payns, un chevalier champenois, fonde avec huit compagnons un ordre de moines-soldats. Leur mission : protéger les pèlerins sur les routes dangereuses de Terre Sainte.</p>
+
+                    <div class="info-card">
+                        <div class="info-card-title"><span class="templar-cross">✠</span> L'Ordre du Temple</div>
+                        <div class="info-card-content">
+                            <strong>Fondation :</strong> 1119 à Jérusalem<br>
+                            <strong>Fondateur :</strong> Hugues de Payns<br>
+                            <strong>Siège :</strong> L'ancienne mosquée al-Aqsa (qu'ils appellent "Temple de Salomon")<br>
+                            <strong>Règle :</strong> Approuvée par Bernard de Clairvaux en 1129<br><br>
+                            <strong>Innovation radicale :</strong> Des moines qui combattent. Jusqu'alors, l'Église interdisait aux religieux de verser le sang.
+                        </div>
+                    </div>
+
+                    <div class="source-box">
+                        <div class="source-label">Source historique — Bernard de Clairvaux</div>
+                        <p class="source-text">« Ce nouveau genre de chevalerie est inconnu des siècles passés. Elle mène un double combat : contre la chair et le sang, et contre les esprits du mal. Le chevalier du Christ donne la mort en sécurité et la reçoit en plus grande sécurité encore. S'il tue, c'est pour le Christ ; s'il meurt, c'est pour lui-même. »</p>
+                        <p class="source-ref">— Bernard de Clairvaux, Éloge de la nouvelle chevalerie, vers 1130</p>
+                        <div class="source-critical">
+                            <div class="source-critical-title">🔍 Regard critique</div>
+                            Bernard de Clairvaux justifie théologiquement le meurtre au nom du Christ. C'est une révolution dans la pensée chrétienne — et une source de controverse même à l'époque.
+                        </div>
+                    </div>
+
+                    <p class="narrative">L'Ordre grandit rapidement. Des donations affluent d'Europe. Les Templiers deviennent riches, puissants, indispensables. Ils construisent des forteresses, gèrent des finances, forment une armée permanente.</p>
+
+                    <div class="dialogue">
+                        <p class="dialogue-speaker">Un Templier</p>
+                        <p class="dialogue-text">« Nous ne possédons rien en propre. Nous ne fuyons jamais. Nous ne demandons jamais rançon. Nous combattons jusqu'à la mort. »</p>
+                    </div>
+                `,
+                choices: [
+                    { text: "« Ces moines-soldats sont l'avenir. Ils nous sauveront. »", next: 4, effects: { faith: +15, power: +10 } },
+                    { text: "« Des moines qui tuent ? C'est contre l'enseignement du Christ. »", next: 4, effects: { faith: -5, adaptation: +5 } },
+                    { text: "« Ils sont utiles. Mais leur puissance m'inquiète. »", next: 4, effects: { power: +5, unity: -5 } }
+                ]
+            },
+            // SCENE 4: Perspective musulmane - Zengi
+            {
+                perspective: "muslim",
+                chapter: "فصل رابع",
+                title: "Le réveil de l'Islam",
+                content: `
+                    <p class="narrative">Je suis toujours Ahmad ibn Yusuf. Vingt ans ont passé depuis la chute de Jérusalem. Mes cheveux ont blanchi. Mes petits-enfants jouent dans la cour de ma maison de Damas.</p>
+                    <p class="narrative">Mais quelque chose change. Un homme se lève : <span class="highlight">Imad al-Din Zengi</span>, atabeg de Mossoul.</p>
+
+                    <div class="info-card">
+                        <div class="info-card-title">⚔️ Zengi — Le premier unificateur</div>
+                        <div class="info-card-content">
+                            <strong>Titre :</strong> Atabeg (gouverneur) de Mossoul et d'Alep<br>
+                            <strong>Objectif :</strong> Unifier les principautés musulmanes contre les Franj<br>
+                            <strong>Méthode :</strong> Guerre sainte (jihad), mais aussi diplomatie et terreur<br>
+                            <strong>Réputation :</strong> Cruel, impitoyable, mais efficace
+                        </div>
+                    </div>
+
+                    <div class="source-box">
+                        <div class="source-label">Source arabe</div>
+                        <p class="source-text">« Zengi était un homme terrible. Il faisait crucifier ceux qui le trahissaient. Mais il était aussi juste avec ses soldats et généreux avec les savants. Il fut le premier à rallumer la flamme du jihad contre les Franj. »</p>
+                        <p class="source-ref">— Ibn al-Athir</p>
+                    </div>
+
+                    <p class="narrative">Pour la première fois depuis la conquête, les Franj ont peur. Zengi unifie, Zengi avance. Et en décembre 1144...</p>
+
+                    <div class="timeline">
+                        <div class="timeline-event danger">
+                            <div class="timeline-date">24 décembre 1144</div>
+                            <div class="timeline-text"><strong>Chute d'Édesse.</strong> Le premier État latin tombe. Le comte Jocelin II fuit. La population chrétienne est massacrée ou réduite en esclavage.</div>
+                        </div>
+                    </div>
+
+                    <div class="source-box">
+                        <div class="source-label">Source syriaque — Témoignage chrétien oriental</div>
+                        <p class="source-text">« Zengi entra dans la ville le jour de la Nativité. Les Arméniens et les Syriens furent épargnés, car ils n'étaient pas des Franj. Mais les Latins furent tués ou vendus. L'archevêque fut décapité sur l'autel de sa cathédrale. »</p>
+                        <p class="source-ref">— Chronique de Michel le Syrien</p>
+                        <div class="source-critical">
+                            <div class="source-critical-title">🔍 Regard critique</div>
+                            Zengi distingue les chrétiens orientaux (épargnés) des Latins (massacrés). Il cherche à diviser ses ennemis. Les chrétiens locaux ne sont pas solidaires des croisés — ils ont parfois souffert de leur domination.
+                        </div>
+                    </div>
+                `,
+                choices: [
+                    { text: "Continuer", next: 5 }
+                ]
+            },
+            // SCENE 5: La deuxième croisade
+            {
+                perspective: "christian",
+                chapter: "Chapitre IV",
+                title: "La deuxième croisade — l'échec",
+                content: `
+                    <p class="narrative">La nouvelle de la chute d'Édesse arrive en Europe comme un coup de tonnerre. Le pape Eugène III appelle à une nouvelle croisade. Bernard de Clairvaux prêche avec passion. Deux rois prennent la croix : <span class="highlight">Louis VII de France</span> et <span class="highlight">Conrad III d'Allemagne</span>.</p>
+
+                    <div class="timeline">
+                        <div class="timeline-event">
+                            <div class="timeline-date">1147</div>
+                            <div class="timeline-text">Départ des armées française et allemande.</div>
+                        </div>
+                        <div class="timeline-event danger">
+                            <div class="timeline-date">Octobre 1147</div>
+                            <div class="timeline-text">L'armée allemande est écrasée par les Turcs en Anatolie.</div>
+                        </div>
+                        <div class="timeline-event danger">
+                            <div class="timeline-date">1148</div>
+                            <div class="timeline-text">Échec du siège de Damas. Les croisés se retirent après quatre jours.</div>
+                        </div>
+                        <div class="timeline-event danger">
+                            <div class="timeline-date">1149</div>
+                            <div class="timeline-text">Les deux rois rentrent en Europe, humiliés. Édesse reste aux mains des musulmans.</div>
+                        </div>
+                    </div>
+
+                    <div class="source-box">
+                        <div class="source-label">Source historique — L'échec de Damas</div>
+                        <p class="source-text">« Les princes décidèrent d'attaquer Damas, qui était pourtant en paix avec le royaume de Jérusalem. Les barons locaux, qui avaient des accords avec l'émir de Damas, étaient furieux. Le siège fut un désastre. »</p>
+                        <p class="source-ref">— Guillaume de Tyr, vers 1180</p>
+                        <div class="source-critical">
+                            <div class="source-critical-title">🔍 Pourquoi cet échec ?</div>
+                            Les nouveaux croisés ne comprenaient pas les alliances locales. Les Poulains avaient des accords avec Damas contre Zengi. Attaquer Damas, c'était détruire cet équilibre et pousser l'émir dans les bras de l'ennemi.
+                        </div>
+                    </div>
+
+                    <div class="sources-comparison">
+                        <div class="source-column christian">
+                            <div class="source-column-title">✝ Les croisés d'Europe</div>
+                            <blockquote>« Ces Poulains sont des traîtres ! Ils commercent avec les Sarrasins au lieu de les combattre ! »</blockquote>
+                        </div>
+                        <div class="source-column christian">
+                            <div class="source-column-title">🏰 Les Poulains</div>
+                            <blockquote>« Ces idiots d'Europe détruisent en un mois ce que nous avons construit en cinquante ans ! »</blockquote>
+                        </div>
+                    </div>
+
+                    <p class="narrative">La deuxième croisade est un fiasco total. Elle n'a rien repris, elle a brisé des alliances, elle a montré la faiblesse des Francs. Et surtout, elle a donné confiance aux musulmans.</p>
+                `,
+                choices: [
+                    { text: "« Ces croisés d'Europe ne comprennent rien à notre monde. »", next: 6, effects: { adaptation: +10, unity: -10 } },
+                    { text: "« C'est la punition de Dieu. Nous avons péché. »", next: 6, effects: { faith: +10 } },
+                    { text: "« Il faut se préparer. Le pire est à venir. »", next: 6, effects: { power: +10 } }
+                ]
+            },
+            // SCENE 6: Nur ad-Din et l'avenir
+            {
+                perspective: "muslim",
+                chapter: "فصل خامس",
+                title: "Nur ad-Din — la lumière de la foi",
+                content: `
+                    <p class="narrative">Zengi est mort, assassiné par un esclave en 1146. Mais son fils lui succède : <span class="highlight">Nur ad-Din</span>, "la Lumière de la Foi".</p>
+                    <p class="narrative">Nur ad-Din est différent de son père. Moins cruel, plus pieux. Il construit des mosquées, des hôpitaux, des écoles. Et il a une vision : unifier tout l'islam sunnite pour reconquérir Jérusalem.</p>
+
+                    <div class="info-card">
+                        <div class="info-card-title">☪ Nur ad-Din (1118-1174)</div>
+                        <div class="info-card-content">
+                            <strong>Règne :</strong> 1146-1174<br>
+                            <strong>Territoires :</strong> Alep, Damas, Mossoul, une partie de l'Égypte<br>
+                            <strong>Idéologie :</strong> Jihad contre les Franj + renouveau religieux sunnite<br>
+                            <strong>Successeur spirituel :</strong> Un de ses généraux, nommé Saladin...
+                        </div>
+                    </div>
+
+                    <div class="source-box">
+                        <div class="source-label">Source arabe</div>
+                        <p class="source-text">« Nur ad-Din fit construire un minbar (chaire de prédication) destiné à la mosquée al-Aqsa de Jérusalem, pour le jour où la ville serait reprise. Il ne vécut pas assez pour voir ce jour, mais son successeur Saladin accomplit son vœu. »</p>
+                        <p class="source-ref">— Ibn al-Athir</p>
+                    </div>
+
+                    <p class="narrative">En 1154, Nur ad-Din entre dans Damas. La ville qui avait résisté aux croisés de la deuxième croisade se soumet à lui. Pour la première fois, un seul homme contrôle la Syrie musulmane.</p>
+                    <p class="narrative">Les États latins sont désormais encerclés.</p>
+
+                    <div class="map-container">
+                        <div class="map-title">La situation en 1154</div>
+                        <div class="map-states">
+                            <div class="map-state muslim">
+                                <div class="map-state-name">☪ Empire de Nur ad-Din</div>
+                                Alep, Damas, Mossoul unis<br>Le jihad s'organise
+                            </div>
+                            <div class="map-state latin">
+                                <div class="map-state-name">✝ États latins</div>
+                                Jérusalem, Antioche, Tripoli<br>Encerclés, affaiblis
+                            </div>
+                        </div>
+                    </div>
+                `,
+                choices: [
+                    { text: "Voir l'épilogue", next: 7 }
+                ]
+            },
+            // SCENE 7: Épilogue et postérité
+            {
+                perspective: "christian",
+                chapter: "Épilogue",
+                title: "Les graines de la chute",
+                content: `
+                    <p class="narrative">1150. Tu as maintenant plus de cinquante ans, Arnaud. Tes cheveux sont blancs. Tes fils sont nés ici, ils ne connaissent pas la France. Tu as vu le royaume naître, grandir, et maintenant trembler.</p>
+
+                    <div class="info-card">
+                        <div class="info-card-title">📜 Ce qui va suivre (hors jeu)</div>
+                        <div class="info-card-content">
+                            <strong>1171 :</strong> Saladin prend le pouvoir en Égypte<br>
+                            <strong>1174 :</strong> Mort de Nur ad-Din. Saladin unifie Égypte et Syrie<br>
+                            <strong>1187 :</strong> Bataille de Hattin. Saladin écrase l'armée latine<br>
+                            <strong>1187 :</strong> <strong>Chute de Jérusalem</strong> — 88 ans après la conquête<br>
+                            <strong>1189-1192 :</strong> Troisième croisade (Richard Cœur de Lion)<br>
+                            <strong>1291 :</strong> Chute de Saint-Jean-d'Acre. Fin des États latins.
+                        </div>
+                    </div>
+
+                    <p class="narrative">Le royaume de Jérusalem aura duré 88 ans. Les États latins, sous diverses formes, presque 200 ans. Mais ils n'ont jamais réussi à s'enraciner vraiment.</p>
+
+                    <div class="sources-comparison">
+                        <div class="source-column christian">
+                            <div class="source-column-title">✝ Mémoire occidentale</div>
+                            <blockquote>Les croisades ont longtemps été glorifiées comme une épopée héroïque. Aujourd'hui, les historiens soulignent leur complexité : violence et coexistence, foi et cupidité, héroïsme et atrocités.</blockquote>
+                        </div>
+                        <div class="source-column muslim">
+                            <div class="source-column-title">☪ Mémoire arabe</div>
+                            <blockquote>Dans le monde arabe, les croisades (al-hurub al-salibiyya) restent un traumatisme. Le mot "croisé" est encore utilisé comme insulte. Saladin est un héros national.</blockquote>
+                        </div>
+                    </div>
+
+                    <div class="source-box">
+                        <div class="source-label">Réflexion finale</div>
+                        <div class="source-critical">
+                            <div class="source-critical-title">🔍 Pourquoi les États latins ont-ils échoué ?</div>
+                            • <strong>Démographie :</strong> Trop peu de Francs pour tenir un si vaste territoire<br>
+                            • <strong>Division :</strong> Rivalités entre seigneurs, tensions avec Byzance<br>
+                            • <strong>Dépendance :</strong> Besoin constant de renforts d'Europe<br>
+                            • <strong>Unification musulmane :</strong> Zengi, Nur ad-Din, puis Saladin<br>
+                            • <strong>Fossé culturel :</strong> Les nouveaux croisés détruisaient ce que les Poulains construisaient
+                        </div>
+                    </div>
+                `,
+                choices: [
+                    { text: "Voir le bilan final", next: "summary" }
+                ]
+            }
+        ];
+
+        const quizQuestions = [
+            {
+                question: "Qui sont les 'Poulains' ?",
+                options: [
+                    "Des chevaux de guerre arabes",
+                    "Les Francs nés en Orient, adaptés aux coutumes locales",
+                    "Des soldats musulmans convertis",
+                    "Les serviteurs des Templiers"
+                ],
+                correct: 1,
+                explanation: "Les Poulains sont les descendants des croisés nés en Terre Sainte. Ils avaient adopté de nombreuses coutumes locales (vêtements, nourriture, bains) et étaient souvent méprisés par les nouveaux croisés d'Europe."
+            },
+            {
+                question: "Quelle était l'innovation radicale des Templiers ?",
+                options: [
+                    "Ils utilisaient des armes à feu",
+                    "Ils étaient des moines qui combattaient",
+                    "Ils acceptaient des musulmans dans leurs rangs",
+                    "Ils refusaient de prier"
+                ],
+                correct: 1,
+                explanation: "Les Templiers étaient des moines-soldats — une innovation théologique majeure. Jusqu'alors, l'Église interdisait aux religieux de verser le sang. Bernard de Clairvaux a justifié ce 'nouveau genre de chevalerie'."
+            },
+            {
+                question: "Pourquoi la deuxième croisade (1147-1149) a-t-elle échoué ?",
+                options: [
+                    "Les musulmans avaient des armes supérieures",
+                    "Les croisés ont attaqué Damas, allié du royaume de Jérusalem",
+                    "Une épidémie a décimé l'armée",
+                    "Le pape a annulé la croisade"
+                ],
+                correct: 1,
+                explanation: "Les nouveaux croisés, ignorant les alliances locales, ont attaqué Damas — qui avait un accord de paix avec Jérusalem contre Zengi. Ce choix stratégique désastreux a brisé l'équilibre et poussé Damas vers l'ennemi."
+            },
+            {
+                question: "Quel rôle a joué Zengi dans l'histoire des croisades ?",
+                options: [
+                    "Il a fondé l'Ordre du Temple",
+                    "Il a été le premier à unifier les musulmans contre les Francs",
+                    "Il a négocié la paix avec le roi de Jérusalem",
+                    "Il a converti de nombreux Francs à l'islam"
+                ],
+                correct: 1,
+                explanation: "Zengi, atabeg de Mossoul, fut le premier à rallumer le jihad et à unifier des principautés musulmanes. Sa prise d'Édesse en 1144 — premier État latin à tomber — a marqué le début du déclin des croisés."
+            },
+            {
+                question: "Pourquoi est-il important de croiser les sources des deux camps ?",
+                options: [
+                    "Pour prouver que les musulmans avaient toujours raison",
+                    "Parce que les sources chrétiennes sont toutes fausses",
+                    "Pour comprendre les différentes perspectives et approcher la complexité historique",
+                    "Pour satisfaire les exigences du programme scolaire"
+                ],
+                correct: 2,
+                explanation: "Chaque source reflète le point de vue de son auteur. Les chroniqueurs chrétiens et musulmans ont leurs biais, leurs objectifs, leurs exagérations. En les croisant, on peut identifier ce qui est commun (donc probable) et comprendre comment un même événement était vécu différemment."
+            },
+            {
+                question: "Qu'est-ce que l'anecdote d'Usama sur la prière nous apprend ?",
+                options: [
+                    "Que les Templiers haïssaient tous les musulmans",
+                    "Que les Francs établis en Orient avaient développé une certaine tolérance, contrairement aux nouveaux venus",
+                    "Que les musulmans n'avaient pas le droit de prier",
+                    "Que les mosquées avaient toutes été détruites"
+                ],
+                correct: 1,
+                explanation: "Usama raconte que des Templiers (ses 'amis') l'ont laissé prier dans une mosquée, mais qu'un croisé nouvellement arrivé l'a brutalisé. Cela montre le fossé entre les Poulains acclimatés et les nouveaux croisés plus hostiles."
+            }
+        ];
+
+        function startGame() {
+            document.getElementById('titleScreen').style.display = 'none';
+            document.getElementById('gameContainer').classList.add('active');
+            renderScene(0);
+        }
+
+        function renderScene(idx) {
+            if (idx === "summary") { renderSummary(); return; }
+            if (idx === "quiz") { renderQuiz(); return; }
+            
+            const scene = scenes[idx];
+            gameState.currentScene = idx;
+            gameState.perspective = scene.perspective || 'christian';
+            
+            let pClass = 'parchment';
+            let pText = '✝ Arnaud de Mézières';
+            
+            if (gameState.perspective === 'muslim') {
+                pClass = 'parchment islamic';
+                pText = '☪ Ahmad ibn Yusuf — Damas';
+            } else if (gameState.perspective === 'templar') {
+                pClass = 'parchment templar';
+                pText = '✠ Les Templiers';
+            } else if (gameState.perspective === 'poulain') {
+                pClass = 'parchment';
+                pText = '🏰 Arnaud — Seigneur de Naplouse';
+            }
+            
+            document.getElementById('gameContainer').innerHTML = `
+                <div class="perspective-indicator ${gameState.perspective}">${pText}</div>
+                <div class="stats-panel">
+                    <div class="stat-item"><div class="stat-label">Adaptation</div><div class="stat-bar"><div class="stat-fill adaptation" style="width:${gameState.stats.adaptation}%"></div></div><div class="stat-value">${gameState.stats.adaptation}%</div></div>
+                    <div class="stat-item"><div class="stat-label">Foi</div><div class="stat-bar"><div class="stat-fill faith" style="width:${gameState.stats.faith}%"></div></div><div class="stat-value">${gameState.stats.faith}%</div></div>
+                    <div class="stat-item"><div class="stat-label">Puissance</div><div class="stat-bar"><div class="stat-fill power" style="width:${gameState.stats.power}%"></div></div><div class="stat-value">${gameState.stats.power}%</div></div>
+                    <div class="stat-item"><div class="stat-label">Unité</div><div class="stat-bar"><div class="stat-fill unity" style="width:${gameState.stats.unity}%"></div></div><div class="stat-value">${gameState.stats.unity}%</div></div>
+                </div>
+                <div class="${pClass} fade-in">
+                    <div class="chapter-header">
+                        <div class="chapter-number">${scene.chapter}</div>
+                        <h2 class="chapter-title">${scene.title}</h2>
+                    </div>
+                    ${scene.content}
+                    ${scene.choices ? `<div class="choices-container"><p class="choices-title">Que penses-tu ?</p>${scene.choices.map((c,i) => `<button class="choice-btn" onclick="choose(${i})">${c.text}</button>`).join('')}</div>` : ''}
+                </div>
+            `;
+            window.scrollTo({top: 0, behavior: 'smooth'});
+            
+            // Ajouter la navigation
+            const navHtml = `<nav class="episode-navigation">
+                <a href="croisades-marcher.html" class="nav-link">← Épisode 2</a>
+                <div class="nav-current"><strong>Épisode 3</strong>Durer (1099-1150)</div>
+                <a href="index.html" class="nav-link home">🏠 Menu</a>
+            </nav>`;
+            document.getElementById('gameContainer').innerHTML += navHtml;
+        }
+
+        function choose(i) {
+            const choice = scenes[gameState.currentScene].choices[i];
+            if (choice.effects) {
+                for (const [k,v] of Object.entries(choice.effects)) {
+                    gameState.stats[k] = Math.max(0, Math.min(100, gameState.stats[k] + v));
+                }
+            }
+            renderScene(choice.next);
+        }
+
+        function renderSummary() {
+            const s = gameState.stats;
+            const max = Object.entries(s).reduce((a,b) => a[1] > b[1] ? a : b);
+            const profiles = {
+                adaptation: ["Le Poulain", "Tu t'es adapté à ce monde. Tu comprends que la survie passe par la coexistence."],
+                faith: ["Le Croisé Fervent", "Ta foi est restée intacte. Tu crois que Dieu récompensera les fidèles."],
+                power: ["Le Seigneur de guerre", "Tu as bâti ta puissance. Le royaume survit par la force."],
+                unity: ["Le Diplomate", "Tu as cherché l'unité — entre Francs, avec les chrétiens orientaux, parfois avec l'ennemi."]
+            };
+            const [title, desc] = profiles[max[0]] || profiles.adaptation;
+            
+            document.getElementById('gameContainer').innerHTML = `
+                <div class="parchment fade-in">
+                    <div class="chapter-header"><div class="chapter-number">Bilan final</div><h2 class="chapter-title">Ton parcours dans les États latins</h2></div>
+                    <div class="final-summary">
+                        <h3 class="final-title">${title}</h3>
+                        <div class="final-stats">
+                            <div class="final-stat"><div class="final-stat-value">${s.adaptation}%</div><div class="final-stat-label">Adaptation</div></div>
+                            <div class="final-stat"><div class="final-stat-value">${s.faith}%</div><div class="final-stat-label">Foi</div></div>
+                            <div class="final-stat"><div class="final-stat-value">${s.power}%</div><div class="final-stat-label">Puissance</div></div>
+                            <div class="final-stat"><div class="final-stat-value">${s.unity}%</div><div class="final-stat-label">Unité</div></div>
+                        </div>
+                        <p class="final-text">${desc}</p>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-title">📚 Ce que tu as appris dans cette trilogie</div>
+                        <div class="info-card-content">
+                            <strong>Épisode 1 — Partir :</strong> Les motivations des croisés (foi, honneur, ambition, fuite)<br><br>
+                            <strong>Épisode 2 — Marcher :</strong> Le voyage, le choc avec Byzance, la découverte de l'autre<br><br>
+                            <strong>Épisode 3 — Durer :</strong> La vie quotidienne, la coexistence fragile, les Templiers, le déclin<br><br>
+                            <strong>Méthode historique :</strong> Croiser les sources, identifier les biais, comprendre la complexité
+                        </div>
+                    </div>
+                    <div class="source-box">
+                        <div class="source-label">La question finale</div>
+                        <div class="source-critical">
+                            <div class="source-critical-title">🔍 Les croisades : héroïsme ou barbarie ?</div>
+                            La réponse historique est : les deux. Des hommes ordinaires, pris dans des événements extraordinaires, ont accompli des actes de courage et d'horreur. L'histoire ne juge pas — elle comprend.
+                        </div>
+                    </div>
+                    <button class="btn-continue" onclick="renderQuiz()">Quiz final →</button>
+                </div>
+            `;
+        }
+
+        function renderQuiz() {
+            document.getElementById('gameContainer').innerHTML = `
+                <div class="parchment fade-in">
+                    <div class="chapter-header"><div class="chapter-number">Évaluation finale</div><h2 class="chapter-title">Quiz — Épisode 3</h2></div>
+                    <div class="quiz-section">
+                        ${quizQuestions.map((q,qi) => `
+                            <div class="quiz-question" id="q${qi}">
+                                <p class="quiz-question-text">${qi+1}. ${q.question}</p>
+                                <div class="quiz-options">${q.options.map((o,oi) => `<div class="quiz-option" onclick="checkQ(${qi},${oi})">${o}</div>`).join('')}</div>
+                                <div class="quiz-feedback" id="fb${qi}">${q.explanation}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="text-align: center; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--gold);">
+                        <p style="color: var(--ink-light); font-style: italic; margin-bottom: 1rem;">Fin de la trilogie "Les Croisades"</p>
+                        <button class="btn-continue" onclick="location.reload()">← Recommencer l'épisode</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkQ(qi, oi) {
+            const q = quizQuestions[qi];
+            const opts = document.querySelectorAll(`#q${qi} .quiz-option`);
+            opts.forEach(o => o.style.pointerEvents = 'none');
+            opts[oi].classList.add(oi === q.correct ? 'correct' : 'incorrect');
+            if (oi !== q.correct) opts[q.correct].classList.add('correct');
+            const fb = document.getElementById(`fb${qi}`);
+            fb.classList.add('show', oi === q.correct ? 'correct' : 'incorrect');
+        }
+    </script>
+</body>
+</html>

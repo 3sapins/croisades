@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Les Croisades — Jeu pédagogique</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --parchment: #f4e4c1;
+            --parchment-dark: #e8d4a8;
+            --ink: #2c1810;
+            --ink-light: #4a3728;
+            --blood: #8b2323;
+            --gold: #c9a227;
+            --gold-light: #e8c547;
+            --islamic-green: #1a5c3a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Crimson Text', Georgia, serif;
+            background: linear-gradient(135deg, #1a0f0a 0%, #2c1810 50%, #1a0f0a 100%);
+            min-height: 100vh;
+            color: var(--ink);
+            line-height: 1.7;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            background: 
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M50 5 L55 45 L95 50 L55 55 L50 95 L45 55 L5 50 L45 45 Z' fill='%23c9a227' opacity='0.05'/%3E%3C/svg%3E") center/250px repeat;
+        }
+
+        /* En-tête */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-top: 2rem;
+        }
+
+        .cross-icon {
+            width: 60px;
+            height: 90px;
+            position: relative;
+            margin: 0 auto 1.5rem;
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        .cross-icon::before,
+        .cross-icon::after {
+            content: '';
+            position: absolute;
+            background: linear-gradient(180deg, var(--gold-light), var(--gold), #8b6914);
+            border-radius: 3px;
+        }
+
+        .cross-icon::before {
+            width: 16px;
+            height: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .cross-icon::after {
+            width: 50px;
+            height: 16px;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 8px rgba(201, 162, 39, 0.4)); }
+            50% { filter: drop-shadow(0 0 20px rgba(201, 162, 39, 0.7)); }
+        }
+
+        h1 {
+            font-family: 'UnifrakturMaguntia', cursive;
+            font-size: clamp(2.5rem, 7vw, 4.5rem);
+            color: var(--parchment);
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.03em;
+        }
+
+        .subtitle {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1rem, 2.5vw, 1.4rem);
+            color: var(--gold);
+            letter-spacing: 0.2em;
+            margin-bottom: 1rem;
+        }
+
+        .intro {
+            max-width: 700px;
+            color: var(--parchment-dark);
+            font-size: 1.1rem;
+            font-style: italic;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .level-info {
+            display: inline-block;
+            background: rgba(201, 162, 39, 0.2);
+            border: 1px solid var(--gold);
+            border-radius: 20px;
+            padding: 0.4rem 1.2rem;
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+        }
+
+        /* Grille des épisodes */
+        .episodes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1100px;
+            width: 100%;
+            margin-bottom: 3rem;
+        }
+
+        .episode-card {
+            background: 
+                linear-gradient(to bottom, rgba(0,0,0,0.02) 0%, transparent 10%, transparent 90%, rgba(0,0,0,0.05) 100%),
+                linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .episode-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--blood), var(--gold), var(--blood));
+        }
+
+        .episode-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 30px rgba(201, 162, 39, 0.2);
+        }
+
+        .episode-header {
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(139, 35, 35, 0.15);
+        }
+
+        .episode-number {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            color: var(--blood);
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            margin-bottom: 0.3rem;
+        }
+
+        .episode-title {
+            font-family: 'UnifrakturMaguntia', cursive;
+            font-size: 2rem;
+            color: var(--ink);
+            margin-bottom: 0.3rem;
+        }
+
+        .episode-dates {
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            color: var(--gold);
+        }
+
+        .episode-content {
+            padding: 1.5rem;
+        }
+
+        .episode-description {
+            font-size: 0.95rem;
+            color: var(--ink-light);
+            margin-bottom: 1rem;
+            text-align: justify;
+        }
+
+        .episode-themes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .theme-tag {
+            background: rgba(139, 35, 35, 0.1);
+            border: 1px solid rgba(139, 35, 35, 0.2);
+            border-radius: 15px;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.8rem;
+            color: var(--ink-light);
+        }
+
+        .theme-tag.muslim {
+            background: rgba(26, 92, 58, 0.1);
+            border-color: rgba(26, 92, 58, 0.2);
+        }
+
+        .episode-link {
+            display: block;
+            text-align: center;
+            padding: 1rem;
+            background: linear-gradient(180deg, var(--blood), #5a1515);
+            color: var(--parchment);
+            text-decoration: none;
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+        }
+
+        .episode-link:hover {
+            background: linear-gradient(180deg, #a52a2a, var(--blood));
+            letter-spacing: 0.15em;
+        }
+
+        /* Infos pédagogiques */
+        .pedagogy-section {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .pedagogy-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        .pedagogy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .pedagogy-item {
+            text-align: center;
+            color: var(--parchment-dark);
+        }
+
+        .pedagogy-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .pedagogy-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            color: var(--gold);
+            margin-bottom: 0.3rem;
+        }
+
+        .pedagogy-value {
+            font-size: 0.95rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            color: var(--parchment-dark);
+            font-size: 0.85rem;
+            opacity: 0.7;
+            padding: 1rem;
+        }
+
+        footer a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .episodes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .episode-title {
+                font-size: 1.6rem;
+            }
+
+            .pedagogy-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Animation d'entrée */
+        .episode-card {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .episode-card:nth-child(1) { animation-delay: 0.1s; }
+        .episode-card:nth-child(2) { animation-delay: 0.25s; }
+        .episode-card:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="cross-icon"></div>
+            <h1>Les Croisades</h1>
+            <p class="subtitle">Jeu pédagogique interactif</p>
+            <p class="intro">
+                Plongez dans l'histoire de la Première Croisade (1095-1150) à travers les yeux d'un chevalier franc 
+                et d'un marchand de Damas. Découvrez les motivations, les épreuves et les rencontres 
+                qui ont façonné cette époque complexe.
+            </p>
+            <span class="level-info">Niveau 9e VP • Histoire</span>
+        </header>
+
+        <div class="episodes-grid">
+            <!-- Épisode 1 -->
+            <article class="episode-card">
+                <div class="episode-header">
+                    <div class="episode-number">Épisode I</div>
+                    <h2 class="episode-title">Partir</h2>
+                    <div class="episode-dates">L'Appel de Clermont — 1095</div>
+                </div>
+                <div class="episode-content">
+                    <p class="episode-description">
+                        Découvre le contexte européen du XIe siècle : la féodalité, les cadets sans héritage, 
+                        la réforme de l'Église. Quand le pape Urbain II lance son appel, que vas-tu décider ?
+                    </p>
+                    <div class="episode-themes">
+                        <span class="theme-tag">Féodalité</span>
+                        <span class="theme-tag">Foi</span>
+                        <span class="theme-tag">Motivations</span>
+                        <span class="theme-tag">Sources</span>
+                    </div>
+                </div>
+                <a href="croisades-partir.html" class="episode-link">Commencer →</a>
+            </article>
+
+            <!-- Épisode 2 -->
+            <article class="episode-card">
+                <div class="episode-header">
+                    <div class="episode-number">Épisode II</div>
+                    <h2 class="episode-title">Marcher</h2>
+                    <div class="episode-dates">Le Chemin de Jérusalem — 1096-1099</div>
+                </div>
+                <div class="episode-content">
+                    <p class="episode-description">
+                        Traverse l'Europe et l'Anatolie, découvre Constantinople et le choc avec Byzance. 
+                        Pour la première fois, vois les événements à travers les yeux d'un marchand de Damas.
+                    </p>
+                    <div class="episode-themes">
+                        <span class="theme-tag">Byzance</span>
+                        <span class="theme-tag">Siège d'Antioche</span>
+                        <span class="theme-tag muslim">Double perspective</span>
+                        <span class="theme-tag">Massacre</span>
+                    </div>
+                </div>
+                <a href="croisades-marcher.html" class="episode-link">Commencer →</a>
+            </article>
+
+            <!-- Épisode 3 -->
+            <article class="episode-card">
+                <div class="episode-header">
+                    <div class="episode-number">Épisode III</div>
+                    <h2 class="episode-title">Durer</h2>
+                    <div class="episode-dates">Le Royaume de sable — 1099-1150</div>
+                </div>
+                <div class="episode-content">
+                    <p class="episode-description">
+                        Vis la construction fragile des États latins : les Poulains, la coexistence, 
+                        les Templiers. Observe le réveil de l'Islam avec Zengi et Nur ad-Din.
+                    </p>
+                    <div class="episode-themes">
+                        <span class="theme-tag">Poulains</span>
+                        <span class="theme-tag">Templiers</span>
+                        <span class="theme-tag muslim">Zengi</span>
+                        <span class="theme-tag">Déclin</span>
+                    </div>
+                </div>
+                <a href="croisades-durer.html" class="episode-link">Commencer →</a>
+            </article>
+        </div>
+
+        <section class="pedagogy-section">
+            <h3 class="pedagogy-title">Informations pédagogiques</h3>
+            <div class="pedagogy-grid">
+                <div class="pedagogy-item">
+                    <div class="pedagogy-icon">⏱️</div>
+                    <div class="pedagogy-label">Durée</div>
+                    <div class="pedagogy-value">2 périodes de 45 min</div>
+                </div>
+                <div class="pedagogy-item">
+                    <div class="pedagogy-icon">📜</div>
+                    <div class="pedagogy-label">Sources</div>
+                    <div class="pedagogy-value">Chroniques d'époque analysées</div>
+                </div>
+                <div class="pedagogy-item">
+                    <div class="pedagogy-icon">🔍</div>
+                    <div class="pedagogy-label">Méthode</div>
+                    <div class="pedagogy-value">Critique des sources</div>
+                </div>
+                <div class="pedagogy-item">
+                    <div class="pedagogy-icon">☪️ ✝️</div>
+                    <div class="pedagogy-label">Perspectives</div>
+                    <div class="pedagogy-value">Chrétienne et musulmane</div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>Jeu pédagogique créé pour l'enseignement de l'histoire • Collège des Trois-Sapins</p>
+        </footer>
+    </div>
+</body>
+</html>

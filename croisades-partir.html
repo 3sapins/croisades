@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partir — L'Appel de Clermont (1095)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --parchment: #f4e4c1;
+            --parchment-dark: #e8d4a8;
+            --ink: #2c1810;
+            --ink-light: #4a3728;
+            --blood: #8b2323;
+            --gold: #c9a227;
+            --gold-light: #e8c547;
+            --shadow: rgba(44, 24, 16, 0.3);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Crimson Text', Georgia, serif;
+            background: linear-gradient(135deg, #1a0f0a 0%, #2c1810 50%, #1a0f0a 100%);
+            min-height: 100vh;
+            color: var(--ink);
+            line-height: 1.7;
+            font-size: 18px;
+        }
+        .title-screen {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M50 5 L55 45 L95 50 L55 55 L50 95 L45 55 L5 50 L45 45 Z' fill='%23c9a227' opacity='0.1'/%3E%3C/svg%3E") center/300px repeat, linear-gradient(135deg, #1a0f0a 0%, #2c1810 50%, #1a0f0a 100%);
+            padding: 2rem;
+            text-align: center;
+        }
+        .title-cross { width: 80px; height: 120px; position: relative; margin-bottom: 2rem; animation: glow 3s ease-in-out infinite; }
+        .title-cross::before, .title-cross::after { content: ''; position: absolute; background: linear-gradient(180deg, var(--gold-light), var(--gold), #8b6914); border-radius: 4px; }
+        .title-cross::before { width: 20px; height: 120px; left: 50%; transform: translateX(-50%); }
+        .title-cross::after { width: 60px; height: 20px; top: 25px; left: 50%; transform: translateX(-50%); }
+        @keyframes glow { 0%, 100% { filter: drop-shadow(0 0 10px rgba(201, 162, 39, 0.5)); } 50% { filter: drop-shadow(0 0 25px rgba(201, 162, 39, 0.8)); } }
+        .title-main { font-family: 'UnifrakturMaguntia', cursive; font-size: clamp(2.5rem, 8vw, 5rem); color: var(--parchment); text-shadow: 3px 3px 6px rgba(0,0,0,0.8); margin-bottom: 0.5rem; }
+        .title-sub { font-family: 'Cinzel', serif; font-size: clamp(1.2rem, 3vw, 1.8rem); color: var(--gold); margin-bottom: 3rem; letter-spacing: 0.2em; }
+        .title-intro { max-width: 700px; color: var(--parchment-dark); font-size: 1.1rem; margin-bottom: 3rem; font-style: italic; }
+        .btn-start { font-family: 'Cinzel', serif; font-size: 1.2rem; padding: 1rem 3rem; background: linear-gradient(180deg, var(--blood), #5a1515); color: var(--parchment); border: 3px solid var(--gold); cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 0.15em; }
+        .btn-start:hover { background: linear-gradient(180deg, #a52a2a, var(--blood)); transform: scale(1.05); box-shadow: 0 0 30px rgba(201, 162, 39, 0.4); }
+        .game-container { display: none; max-width: 900px; margin: 0 auto; padding: 2rem; }
+        .game-container.active { display: block; }
+        .parchment { background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%); border-radius: 8px; padding: 2.5rem 3rem; box-shadow: 0 10px 40px rgba(0,0,0,0.5); position: relative; margin-bottom: 1.5rem; }
+        .parchment::before { content: ''; position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px; border: 1px solid rgba(139, 35, 35, 0.15); pointer-events: none; }
+        .chapter-header { text-align: center; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 2px solid var(--gold); }
+        .chapter-number { font-family: 'Cinzel', serif; font-size: 0.9rem; color: var(--blood); text-transform: uppercase; letter-spacing: 0.3em; margin-bottom: 0.5rem; }
+        .chapter-title { font-family: 'Cinzel', serif; font-size: 1.8rem; color: var(--ink); font-weight: 600; }
+        .narrative { text-align: justify; margin-bottom: 1.5rem; }
+        .highlight { color: var(--blood); font-weight: 600; }
+        .term { border-bottom: 1px dotted var(--gold); cursor: help; }
+        .source-box { background: linear-gradient(135deg, #f9f3e3 0%, #f0e6d0 100%); border-left: 4px solid var(--gold); padding: 1.5rem; margin: 2rem 0; }
+        .source-label { font-family: 'Cinzel', serif; font-size: 0.8rem; color: var(--blood); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 0.75rem; }
+        .source-text { font-style: italic; color: var(--ink-light); margin-bottom: 0.75rem; padding-left: 1rem; border-left: 2px solid rgba(139, 35, 35, 0.2); }
+        .source-ref { font-size: 0.85rem; color: var(--ink-light); text-align: right; }
+        .source-critical { background: rgba(201, 162, 39, 0.1); padding: 1rem; margin-top: 1rem; border-radius: 4px; font-size: 0.95rem; }
+        .source-critical-title { font-family: 'Cinzel', serif; font-size: 0.75rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+        .info-card { background: rgba(44, 24, 16, 0.05); border: 1px solid rgba(139, 35, 35, 0.2); border-radius: 4px; padding: 1.25rem; margin: 1.5rem 0; }
+        .info-card-title { font-family: 'Cinzel', serif; font-size: 1rem; color: var(--blood); margin-bottom: 0.75rem; }
+        .info-card-content { font-size: 0.95rem; }
+        .choices-container { margin-top: 2rem; }
+        .choices-title { font-family: 'Cinzel', serif; text-align: center; color: var(--ink); margin-bottom: 1.5rem; font-size: 1.1rem; }
+        .choice-btn { display: block; width: 100%; padding: 1.25rem 1.5rem; margin-bottom: 1rem; background: linear-gradient(180deg, #faf6ed 0%, #f0e6d0 100%); border: 2px solid var(--ink-light); border-radius: 4px; cursor: pointer; text-align: left; font-family: 'Crimson Text', serif; font-size: 1.05rem; color: var(--ink); transition: all 0.3s ease; }
+        .choice-btn:hover { background: linear-gradient(180deg, #fff 0%, #faf6ed 100%); border-color: var(--gold); transform: translateX(5px); }
+        .stats-panel { background: linear-gradient(180deg, #2c1810 0%, #1a0f0a 100%); border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+        .stat-item { text-align: center; }
+        .stat-label { font-family: 'Cinzel', serif; font-size: 0.7rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+        .stat-bar { height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; margin-bottom: 0.25rem; }
+        .stat-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+        .stat-fill.faith { background: linear-gradient(90deg, #6b5b95, #a084ca); }
+        .stat-fill.honor { background: linear-gradient(90deg, #c9a227, #e8c547); }
+        .stat-fill.pragmatism { background: linear-gradient(90deg, #2e8b57, #3cb371); }
+        .stat-fill.wealth { background: linear-gradient(90deg, #8b4513, #cd853f); }
+        .stat-value { font-size: 0.8rem; color: var(--parchment-dark); }
+        .dialogue { background: rgba(139, 35, 35, 0.05); border-radius: 4px; padding: 1.25rem; margin: 1.5rem 0; }
+        .dialogue-speaker { font-family: 'Cinzel', serif; font-weight: 600; color: var(--blood); margin-bottom: 0.5rem; }
+        .dialogue-text { font-style: italic; padding-left: 1rem; }
+        .character-intro { display: flex; gap: 1.5rem; align-items: flex-start; margin: 1.5rem 0; padding: 1.5rem; background: rgba(201, 162, 39, 0.08); border-radius: 4px; }
+        .character-portrait { width: 100px; height: 120px; background: linear-gradient(180deg, var(--ink-light), var(--ink)); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 3rem; flex-shrink: 0; }
+        .character-info h3 { font-family: 'Cinzel', serif; color: var(--blood); margin-bottom: 0.5rem; }
+        .final-summary { background: linear-gradient(135deg, #1a0f0a 0%, #2c1810 100%); border-radius: 8px; padding: 2rem; margin: 1.5rem 0; color: var(--parchment); }
+        .final-title { font-family: 'Cinzel', serif; font-size: 1.5rem; color: var(--gold); text-align: center; margin-bottom: 1.5rem; }
+        .final-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+        .final-stat { text-align: center; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 4px; }
+        .final-stat-value { font-family: 'Cinzel', serif; font-size: 2rem; color: var(--gold); }
+        .final-stat-label { font-size: 0.85rem; color: var(--parchment-dark); }
+        .final-text { text-align: center; font-style: italic; }
+        .btn-continue { display: block; width: fit-content; margin: 2rem auto 0; padding: 0.75rem 2rem; font-family: 'Cinzel', serif; font-size: 1rem; background: transparent; color: var(--blood); border: 2px solid var(--blood); cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 0.1em; }
+        .btn-continue:hover { background: var(--blood); color: var(--parchment); }
+        .quiz-section { margin-top: 2rem; padding-top: 2rem; border-top: 2px solid var(--gold); }
+        .quiz-question { margin-bottom: 2rem; }
+        .quiz-question-text { font-weight: 600; margin-bottom: 1rem; }
+        .quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+        .quiz-option { padding: 0.75rem 1rem; background: rgba(255,255,255,0.5); border: 1px solid var(--ink-light); border-radius: 4px; cursor: pointer; transition: all 0.2s ease; }
+        .quiz-option:hover { background: rgba(201, 162, 39, 0.2); }
+        .quiz-option.correct { background: rgba(46, 139, 87, 0.3); border-color: #2e8b57; }
+        .quiz-option.incorrect { background: rgba(139, 35, 35, 0.2); border-color: var(--blood); }
+        .quiz-feedback { margin-top: 1rem; padding: 1rem; border-radius: 4px; display: none; }
+        .quiz-feedback.show { display: block; }
+        .quiz-feedback.correct { background: rgba(46, 139, 87, 0.1); border-left: 4px solid #2e8b57; }
+        .quiz-feedback.incorrect { background: rgba(139, 35, 35, 0.1); border-left: 4px solid var(--blood); }
+        .fade-in { animation: fadeIn 0.8s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 600px) { .parchment { padding: 1.5rem; } .character-intro { flex-direction: column; align-items: center; text-align: center; } .stats-panel { grid-template-columns: 1fr 1fr; } .final-stats { grid-template-columns: 1fr; } }
+        
+        /* Navigation entre épisodes */
+        .episode-navigation { display: flex; justify-content: space-between; align-items: center; max-width: 900px; margin: 2rem auto; padding: 1.5rem; background: linear-gradient(180deg, #2c1810 0%, #1a0f0a 100%); border-radius: 8px; gap: 1rem; flex-wrap: wrap; }
+        .nav-link { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; background: transparent; border: 2px solid var(--gold); border-radius: 4px; color: var(--gold); text-decoration: none; font-family: 'Cinzel', serif; font-size: 0.9rem; transition: all 0.3s ease; }
+        .nav-link:hover { background: var(--gold); color: var(--ink); }
+        .nav-link.disabled { opacity: 0.3; pointer-events: none; }
+        .nav-link.home { border-color: var(--parchment-dark); color: var(--parchment-dark); }
+        .nav-link.home:hover { background: var(--parchment-dark); color: var(--ink); }
+        .nav-current { text-align: center; color: var(--parchment-dark); font-size: 0.85rem; flex: 1; min-width: 150px; }
+        .nav-current strong { display: block; color: var(--gold); font-family: 'Cinzel', serif; font-size: 1rem; margin-bottom: 0.25rem; }
+        @media (max-width: 600px) { .episode-navigation { flex-direction: column; } .nav-link { width: 100%; justify-content: center; } }
+    </style>
+</head>
+<body>
+    <div class="title-screen" id="titleScreen">
+        <div class="title-cross"></div>
+        <h1 class="title-main">Partir</h1>
+        <p class="title-sub">L'Appel de Clermont — 1095</p>
+        <p class="title-intro">Novembre 1095. Dans une Europe en pleine transformation, le pape Urbain II lance un appel qui va changer l'histoire. Tu es Arnaud de Mézières, jeune chevalier sans terre. Ton destin s'écrit maintenant.</p>
+        <button class="btn-start" onclick="startGame()">Commencer l'aventure</button>
+        <nav class="episode-navigation" style="margin-top: 3rem; background: transparent; padding: 1rem;">
+            <a href="index.html" class="nav-link home">🏠 Menu principal</a>
+        </nav>
+    </div>
+    <div class="game-container" id="gameContainer"></div>
+
+    <script>
+        const gameState = { currentScene: 0, stats: { faith: 50, honor: 50, pragmatism: 50, wealth: 30 }, choices: [] };
+
+        const scenes = [
+            { chapter: "Prologue", title: "L'Europe de l'An Mil", content: `<p class="narrative">En cette fin du XIe siècle, l'Europe chrétienne vit une époque de profondes transformations. Les royaumes sont morcelés entre des centaines de seigneuries. Partout, des châteaux de pierre s'élèvent, symboles d'un ordre nouveau : celui des <span class="term" title="Système politique et social fondé sur les liens de vassalité">seigneurs féodaux</span>.</p><p class="narrative">Mais un autre pouvoir grandit : celui de l'Église. Depuis le monastère de <span class="highlight">Cluny</span>, une réforme secoue la chrétienté. Le pape Grégoire VII a osé défier l'empereur lui-même lors de la <span class="term" title="Conflit entre le pape et l'empereur sur la nomination des évêques">Querelle des Investitures</span>.</p><div class="source-box"><div class="source-label">Source historique</div><p class="source-text">« L'Église romaine a été fondée par Dieu seul. Le pontife romain seul peut être dit universel. Lui seul peut déposer les évêques. »</p><p class="source-ref">— Dictatus Papae, Grégoire VII, 1075</p><div class="source-critical"><div class="source-critical-title">🔍 Regard critique</div>Ce texte montre les ambitions de la papauté. Mais c'est un document programmatique — ce que le pape voudrait, pas ce qu'il peut réellement faire.</div></div><p class="narrative">En 1095, le nouveau pape <span class="highlight">Urbain II</span> cherche à renforcer son autorité. Une opportunité se présente : l'empereur de Byzance demande de l'aide contre les Turcs...</p>`, choices: [{ text: "Continuer", next: 1 }] },
+            
+            { chapter: "Chapitre I", title: "Un cadet sans héritage", content: `<div class="character-intro"><div class="character-portrait">⚔️</div><div class="character-info"><h3>Arnaud de Mézières</h3><p>22 ans, second fils d'un petit seigneur du Vexin. Chevalier depuis deux ans, tu n'as ni terre, ni épouse, ni avenir certain.</p></div></div><p class="narrative">La grande salle du château est froide. Ton père te tend un parchemin : un contrat de mariage avec la fille d'un marchand. Une dot considérable — mais épouser une roturière...</p><div class="info-card"><div class="info-card-title">⚜️ Le problème des cadets</div><div class="info-card-content">Au XIe siècle, seul l'aîné hérite (droit d'aînesse). Les cadets deviennent chevaliers errants, moines, ou cherchent fortune par le mariage ou la guerre.</div></div>`, choices: [{ text: "Accepter le mariage — la sécurité avant tout", next: 2, effects: { pragmatism: +15, honor: -10, wealth: +20 } }, { text: "Refuser — ton honneur vaut plus que l'or", next: 2, effects: { honor: +15, pragmatism: -10 } }, { text: "Demander du temps pour réfléchir", next: 2, effects: { pragmatism: +5 } }] },
+            
+            { chapter: "Chapitre II", title: "L'Appel de Clermont", content: `<p class="narrative">Avant que tu puisses répondre, un messager entre dans la cour.</p><div class="dialogue"><p class="dialogue-speaker">Le messager</p><p class="dialogue-text">« Seigneurs ! Grande nouvelle ! Le Saint-Père a parlé à Clermont ! Il appelle tous les chevaliers à marcher vers Jérusalem ! Dieu le veut ! »</p></div><div class="source-box"><div class="source-label">Source historique — Discours d'Urbain II</div><p class="source-text">« Que ceux qui étaient brigands deviennent soldats du Christ ! Que ceux qui combattaient leurs frères partent combattre les barbares ! »</p><p class="source-ref">— D'après Foucher de Chartres, vers 1105</p><div class="source-critical"><div class="source-critical-title">🔍 Regard critique</div>Nous n'avons pas le texte exact du discours. Il existe <strong>cinq versions différentes</strong>, écrites des années après par des chroniqueurs. Foucher était à Clermont, mais il écrit dix ans plus tard.</div></div><div class="info-card"><div class="info-card-title">🎯 Les promesses du pape</div><div class="info-card-content"><strong>L'indulgence plénière :</strong> Tous les péchés seront pardonnés<br><strong>La protection des biens :</strong> Les terres des croisés seront protégées par l'Église</div></div>`, choices: [{ text: "Continuer", next: 3 }] },
+            
+            { chapter: "Chapitre II", title: "Pourquoi partir ?", content: `<p class="narrative">Cette nuit-là, tu ne dors pas. Pourquoi partirais-tu ?</p><div class="info-card"><div class="info-card-title">💭 Les raisons de partir</div><div class="info-card-content"><strong>La foi :</strong> Libérer le tombeau du Christ, obtenir le pardon<br><strong>L'aventure :</strong> Voir des terres inconnues, vivre des exploits<br><strong>L'ambition :</strong> Conquérir des terres, devenir seigneur<br><strong>La fuite :</strong> Échapper à ses dettes, à un mariage forcé</div></div><div class="dialogue"><p class="dialogue-speaker">Frère Anselme, le chapelain</p><p class="dialogue-text">« Ceux qui mourront en chemin iront droit au Paradis. »</p></div><div class="dialogue"><p class="dialogue-speaker">Hugues, ton compagnon d'armes</p><p class="dialogue-text">« Des royaumes à conquérir ! L'Orient regorge d'or, de soieries... »</p></div><div class="dialogue"><p class="dialogue-speaker">Ton père</p><p class="dialogue-text">« C'est de la folie. Combien reviendront ? Un sur dix ? »</p></div>`, choices: [{ text: "« C'est mon devoir de chrétien. Je pars pour Dieu. »", next: 4, effects: { faith: +20, honor: +10 } }, { text: "« Une terre à moi... c'est ma seule chance. Je pars. »", next: 4, effects: { pragmatism: +15, wealth: +10 } }, { text: "« Mon père a raison. C'est une folie. Je reste. »", next: 5, effects: { pragmatism: +20, faith: -10 } }] },
+            
+            { chapter: "Chapitre III", title: "La Croix rouge", content: `<p class="narrative">Ta décision est prise. Le dimanche suivant, le curé coud sur ton épaule une croix de tissu rouge. Tu es désormais un <span class="highlight">croisé</span>.</p><div class="source-box"><div class="source-label">Source historique</div><p class="source-text">« Tous ceux qui voulaient partir recevaient sur l'épaule droite une croix cousue, en signe qu'ils étaient devenus soldats du Christ. »</p><p class="source-ref">— Robert le Moine, vers 1107</p></div><div class="info-card"><div class="info-card-title">📜 Ce que tu ne sais pas</div><div class="info-card-content">En 1095, tu ignores presque tout :<br>• <strong>La distance :</strong> Plus de 4 000 km<br>• <strong>Le temps :</strong> Le voyage prendra trois ans<br>• <strong>L'ennemi :</strong> Qui sont vraiment ces "Turcs" ?</div></div><p class="narrative">Avant de partir, tu dois financer ton équipement...</p>`, choices: [{ text: "Vendre des terres à l'abbaye voisine", next: 6, effects: { wealth: +15, honor: -5 } }, { text: "Emprunter à un prêteur juif de Rouen", next: 6, effects: { wealth: +10, pragmatism: +5 } }, { text: "Partir avec le minimum — Dieu pourvoira", next: 6, effects: { faith: +15, wealth: -10 } }] },
+            
+            { chapter: "Épilogue", title: "Celui qui resta", content: `<p class="narrative">Tu regardes les autres partir. Trois ans plus tard, un messager apporte des nouvelles. <span class="highlight">Jérusalem est tombée.</span> Certains sont revenus couverts de gloire — et de terres.</p><div class="source-box"><div class="source-label">Réflexion historique</div><p class="source-text">La plupart des chevaliers d'Europe ne sont pas partis. Ceux qui sont restés ont continué leur vie. L'histoire retient les noms des croisés, pas ceux qui ont fait le choix de rester.</p></div><div class="final-summary"><h3 class="final-title">Fin du parcours : Le Sédentaire</h3><p class="final-text">Tu as choisi la prudence. Un choix ni lâche ni héroïque — simplement humain.</p></div>`, choices: [{ text: "Recommencer avec un autre choix", next: 0 }, { text: "Voir le bilan pédagogique", next: "quiz" }] },
+            
+            { chapter: "Chapitre III", title: "Une nouvelle troublante", content: `<p class="narrative">Avant ton départ, une rumeur arrive. Des bandes de croisés menées par <span class="highlight">Pierre l'Ermite</span> ont massacré les communautés juives de Rhénanie. Des milliers de morts.</p><div class="source-box"><div class="source-label">Source historique — Témoignage juif</div><p class="source-text">« Les croisés disaient : "Pourquoi aller combattre les ennemis de Dieu dans des pays lointains, alors qu'il y a parmi nous les Juifs ?" »</p><p class="source-ref">— Chronique de Salomon bar Siméon, vers 1140</p><div class="source-critical"><div class="source-critical-title">🔍 Regard critique</div>Ces pogroms de 1096 sont le premier massacre de masse de Juifs en Europe. Les évêques ont parfois tenté de les protéger. L'appel du pape visait les musulmans, pas les Juifs.</div></div>`, choices: [{ text: "« C'est un crime contre Dieu. Les Juifs sont sous la protection de l'Église. »", next: 7, effects: { faith: +10, honor: +10 } }, { text: "« Ce n'est pas mon affaire. Je pars pour Jérusalem. »", next: 7, effects: { pragmatism: +10 } }] },
+            
+            { chapter: "Chapitre IV", title: "Le grand départ", content: `<p class="narrative">Août 1096. Tu rejoins l'armée du <span class="highlight">comte de Toulouse, Raymond de Saint-Gilles</span>. Des milliers d'hommes se rassemblent.</p><div class="info-card"><div class="info-card-title">🗺️ Les routes de la croisade</div><div class="info-card-content">Quatre grandes armées partent séparément :<br>• <strong>Godefroy de Bouillon</strong> → par la Hongrie<br>• <strong>Raymond de Saint-Gilles</strong> → par l'Italie et les Balkans<br>• <strong>Bohémond de Tarente</strong> → par la mer<br>• <strong>Hugues de Vermandois</strong> → par l'Italie</div></div><p class="narrative">Au moment de franchir les Alpes, tu te retournes une dernière fois vers la France...</p><div class="source-box"><div class="source-label">Ce qui t'attend</div><p class="source-text">Tu ne le sais pas encore, mais le voyage durera trois ans. Tu traverseras l'Empire byzantin, assiégeras Antioche pendant huit mois, et — si tu survis — tu verras les murailles de Jérusalem en juin 1099.</p></div>`, choices: [{ text: "Voir le bilan de tes choix", next: "summary" }] }
+        ];
+
+        const quizQuestions = [
+            { question: "Pourquoi le pape Urbain II lance-t-il l'appel à la croisade ?", options: ["Pour conquérir des territoires", "Pour renforcer son autorité et répondre à l'appel de Byzance", "Pour convertir les musulmans", "Pour punir les Juifs"], correct: 1, explanation: "Urbain II cherche à affirmer l'autorité de la papauté et répond à une demande d'aide de l'empereur byzantin contre les Turcs." },
+            { question: "Qu'est-ce que l'indulgence plénière ?", options: ["Une somme d'argent", "Le pardon de tous les péchés", "Le droit de piller", "Un titre de noblesse"], correct: 1, explanation: "L'indulgence plénière est la promesse du pardon de tous les péchés — une motivation spirituelle immense pour les chrétiens du XIe siècle." },
+            { question: "Pourquoi les historiens sont-ils prudents avec le discours de Clermont ?", options: ["Le pape a menti", "Il n'existe pas de version écrite par le pape lui-même", "Le discours était mal traduit", "Personne n'était présent"], correct: 1, explanation: "Nous n'avons pas le texte original. Les cinq versions existantes ont été écrites des années plus tard par des chroniqueurs." },
+            { question: "Quel problème social pousse les cadets à partir ?", options: ["Ils sont trop nombreux pour les armées", "Le droit d'aînesse les prive d'héritage", "L'Église leur interdit de se marier", "Les paysans les chassent"], correct: 1, explanation: "Le droit d'aînesse signifie que seul le fils aîné hérite. Les cadets doivent chercher fortune ailleurs." },
+            { question: "Que nous apprennent les pogroms de 1096 ?", options: ["Le pape avait ordonné de tuer les Juifs", "La ferveur religieuse peut dégénérer en violence contre des boucs émissaires", "Les Juifs avaient attaqué les croisés", "C'était organisé par l'empereur"], correct: 1, explanation: "Les massacres n'étaient pas ordonnés par le pape. Ils montrent comment une ferveur religieuse mal encadrée peut se retourner contre des minorités." }
+        ];
+
+        function startGame() { document.getElementById('titleScreen').style.display = 'none'; document.getElementById('gameContainer').classList.add('active'); renderScene(0); }
+
+        function renderScene(idx) {
+            if (idx === "summary") { renderSummary(); return; }
+            if (idx === "quiz") { renderQuiz(); return; }
+            const scene = scenes[idx];
+            gameState.currentScene = idx;
+            document.getElementById('gameContainer').innerHTML = `
+                <div class="stats-panel">
+                    <div class="stat-item"><div class="stat-label">Foi</div><div class="stat-bar"><div class="stat-fill faith" style="width:${gameState.stats.faith}%"></div></div><div class="stat-value">${gameState.stats.faith}%</div></div>
+                    <div class="stat-item"><div class="stat-label">Honneur</div><div class="stat-bar"><div class="stat-fill honor" style="width:${gameState.stats.honor}%"></div></div><div class="stat-value">${gameState.stats.honor}%</div></div>
+                    <div class="stat-item"><div class="stat-label">Pragmatisme</div><div class="stat-bar"><div class="stat-fill pragmatism" style="width:${gameState.stats.pragmatism}%"></div></div><div class="stat-value">${gameState.stats.pragmatism}%</div></div>
+                    <div class="stat-item"><div class="stat-label">Richesse</div><div class="stat-bar"><div class="stat-fill wealth" style="width:${gameState.stats.wealth}%"></div></div><div class="stat-value">${gameState.stats.wealth}%</div></div>
+                </div>
+                <div class="parchment fade-in">
+                    <div class="chapter-header"><div class="chapter-number">${scene.chapter}</div><h2 class="chapter-title">${scene.title}</h2></div>
+                    ${scene.content}
+                    ${scene.choices ? `<div class="choices-container"><p class="choices-title">Que fais-tu ?</p>${scene.choices.map((c,i) => `<button class="choice-btn" onclick="choose(${i})">${c.text}</button>`).join('')}</div>` : ''}
+                </div>
+                <nav class="episode-navigation">
+                    <a href="#" class="nav-link disabled">← Précédent</a>
+                    <div class="nav-current"><strong>Épisode 1</strong>Partir (1095)</div>
+                    <a href="croisades-marcher.html" class="nav-link">Suivant →</a>
+                </nav>`;
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function choose(i) {
+            const choice = scenes[gameState.currentScene].choices[i];
+            if (choice.effects) { for (const [k,v] of Object.entries(choice.effects)) { gameState.stats[k] = Math.max(0, Math.min(100, gameState.stats[k] + v)); } }
+            renderScene(choice.next);
+        }
+
+        function renderSummary() {
+            const s = gameState.stats;
+            const max = Object.entries(s).reduce((a,b) => a[1] > b[1] ? a : b);
+            const profiles = { faith: ["Le Pèlerin", "Ta foi guide tes pas."], honor: ["Le Chevalier", "L'honneur est ton code."], pragmatism: ["Le Réaliste", "Tu gardes la tête froide."], wealth: ["L'Ambitieux", "Une terre à toi : voilà ton objectif."] };
+            const [title, desc] = profiles[max[0]];
+            document.getElementById('gameContainer').innerHTML = `
+                <div class="parchment fade-in">
+                    <div class="chapter-header"><div class="chapter-number">Bilan</div><h2 class="chapter-title">Ton profil de croisé</h2></div>
+                    <div class="final-summary"><h3 class="final-title">${title}</h3>
+                        <div class="final-stats">
+                            <div class="final-stat"><div class="final-stat-value">${s.faith}%</div><div class="final-stat-label">Foi</div></div>
+                            <div class="final-stat"><div class="final-stat-value">${s.honor}%</div><div class="final-stat-label">Honneur</div></div>
+                            <div class="final-stat"><div class="final-stat-value">${s.pragmatism}%</div><div class="final-stat-label">Pragmatisme</div></div>
+                            <div class="final-stat"><div class="final-stat-value">${s.wealth}%</div><div class="final-stat-label">Richesse</div></div>
+                        </div>
+                        <p class="final-text">${desc}</p>
+                    </div>
+                    <button class="btn-continue" onclick="renderQuiz()">Tester tes connaissances →</button>
+                </div>
+                <nav class="episode-navigation">
+                    <a href="#" class="nav-link disabled">← Précédent</a>
+                    <div class="nav-current"><strong>Épisode 1</strong>Partir (1095)</div>
+                    <a href="croisades-marcher.html" class="nav-link">Épisode 2 : Marcher →</a>
+                </nav>`;
+        }
+
+        function renderQuiz() {
+            document.getElementById('gameContainer').innerHTML = `
+                <div class="parchment fade-in">
+                    <div class="chapter-header"><div class="chapter-number">Évaluation</div><h2 class="chapter-title">Quiz</h2></div>
+                    <div class="quiz-section">${quizQuestions.map((q,qi) => `<div class="quiz-question" id="q${qi}"><p class="quiz-question-text">${qi+1}. ${q.question}</p><div class="quiz-options">${q.options.map((o,oi) => `<div class="quiz-option" onclick="checkQ(${qi},${oi})">${o}</div>`).join('')}</div><div class="quiz-feedback" id="fb${qi}">${q.explanation}</div></div>`).join('')}</div>
+                    <button class="btn-continue" onclick="location.reload()">← Recommencer</button>
+                </div>
+                <nav class="episode-navigation">
+                    <a href="index.html" class="nav-link home">🏠 Menu</a>
+                    <div class="nav-current"><strong>Épisode 1 terminé !</strong>Continue l'aventure</div>
+                    <a href="croisades-marcher.html" class="nav-link">Épisode 2 : Marcher →</a>
+                </nav>`;
+        }
+
+        function checkQ(qi, oi) {
+            const q = quizQuestions[qi];
+            const opts = document.querySelectorAll(`#q${qi} .quiz-option`);
+            opts.forEach(o => o.style.pointerEvents = 'none');
+            opts[oi].classList.add(oi === q.correct ? 'correct' : 'incorrect');
+            if (oi !== q.correct) opts[q.correct].classList.add('correct');
+            document.getElementById(`fb${qi}`).classList.add('show', oi === q.correct ? 'correct' : 'incorrect');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marcher — Le Chemin de Jérusalem (1096-1099)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=UnifrakturMaguntia&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --parchment: #f4e4c1;
+            --parchment-dark: #e8d4a8;
+            --ink: #2c1810;
+            --ink-light: #4a3728;
+            --blood: #8b2323;
+            --gold: #c9a227;
+            --islamic-green: #1a5c3a;
+            --islamic-blue: #1e4d6b;
+            --desert-sand: #e8dcc4;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Crimson Text', Georgia, serif;
+            background: linear-gradient(135deg, #1a0f0a 0%, #2c1810 50%, #1a0f0a 100%);
+            min-height: 100vh;
+            color: var(--ink);
+            line-height: 1.7;
+            font-size: 18px;
+        }
+        .title-screen {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+        }
+        .title-icon { font-size: 4rem; margin-bottom: 1.5rem; }
+        .title-main {
+            font-family: 'UnifrakturMaguntia', cursive;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            color: var(--parchment);
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
+            margin-bottom: 0.5rem;
+        }
+        .title-sub {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            color: var(--gold);
+            margin-bottom: 2rem;
+            letter-spacing: 0.2em;
+        }
+        .title-intro {
+            max-width: 700px;
+            color: var(--parchment-dark);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            font-style: italic;
+        }
+        .title-recap {
+            max-width: 600px;
+            background: rgba(201, 162, 39, 0.1);
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            color: var(--parchment-dark);
+            font-size: 0.95rem;
+            text-align: left;
+        }
+        .title-recap-header {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 0.75rem;
+        }
+        .btn-start {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            padding: 1rem 3rem;
+            background: linear-gradient(180deg, var(--blood), #5a1515);
+            color: var(--parchment);
+            border: 3px solid var(--gold);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+        .btn-start:hover {
+            background: linear-gradient(180deg, #a52a2a, var(--blood));
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(201, 162, 39, 0.4);
+        }
+        .game-container { display: none; max-width: 900px; margin: 0 auto; padding: 2rem; }
+        .game-container.active { display: block; }
+        .perspective-indicator {
+            text-align: center;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+        }
+        .perspective-indicator.christian {
+            background: linear-gradient(90deg, var(--blood), #5a1515, var(--blood));
+            color: var(--parchment);
+        }
+        .perspective-indicator.muslim {
+            background: linear-gradient(90deg, var(--islamic-green), var(--islamic-blue), var(--islamic-green));
+            color: var(--desert-sand);
+        }
+        .parchment {
+            background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+            border-radius: 8px;
+            padding: 2.5rem 3rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        .parchment::before {
+            content: '';
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 1px solid rgba(139, 35, 35, 0.15);
+            pointer-events: none;
+        }
+        .parchment.islamic {
+            background: linear-gradient(180deg, #f5f0e6 0%, var(--desert-sand) 100%);
+        }
+        .parchment.islamic::before { border-color: rgba(26, 92, 58, 0.2); }
+        .chapter-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--gold);
+        }
+        .parchment.islamic .chapter-header { border-bottom-color: var(--islamic-green); }
+        .chapter-number {
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            color: var(--blood);
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            margin-bottom: 0.5rem;
+        }
+        .parchment.islamic .chapter-number { color: var(--islamic-green); }
+        .chapter-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            color: var(--ink);
+            font-weight: 600;
+        }
+        .narrative { text-align: justify; margin-bottom: 1.5rem; }
+        .highlight { color: var(--blood); font-weight: 600; }
+        .parchment.islamic .highlight { color: var(--islamic-green); }
+        .arabic-term { font-family: 'Amiri', serif; font-style: italic; color: var(--islamic-green); }
+        .source-box {
+            background: linear-gradient(135deg, #f9f3e3 0%, #f0e6d0 100%);
+            border-left: 4px solid var(--gold);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            position: relative;
+        }
+        .parchment.islamic .source-box { border-left-color: var(--islamic-green); }
+        .source-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            color: var(--blood);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 0.75rem;
+        }
+        .parchment.islamic .source-label { color: var(--islamic-green); }
+        .source-text {
+            font-style: italic;
+            color: var(--ink-light);
+            margin-bottom: 0.75rem;
+            padding-left: 1rem;
+            border-left: 2px solid rgba(139, 35, 35, 0.2);
+        }
+        .source-ref { font-size: 0.85rem; color: var(--ink-light); text-align: right; }
+        .source-critical {
+            background: rgba(201, 162, 39, 0.1);
+            padding: 1rem;
+            margin-top: 1rem;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+        .source-critical-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+        .parchment.islamic .source-critical { background: rgba(26, 92, 58, 0.1); }
+        .parchment.islamic .source-critical-title { color: var(--islamic-green); }
+        .sources-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        .source-column { padding: 1rem; border-radius: 4px; }
+        .source-column.christian {
+            background: rgba(139, 35, 35, 0.08);
+            border: 1px solid rgba(139, 35, 35, 0.2);
+        }
+        .source-column.muslim {
+            background: rgba(26, 92, 58, 0.08);
+            border: 1px solid rgba(26, 92, 58, 0.2);
+        }
+        .source-column-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid currentColor;
+        }
+        .source-column.christian .source-column-title { color: var(--blood); }
+        .source-column.muslim .source-column-title { color: var(--islamic-green); }
+        .source-column blockquote { font-style: italic; font-size: 0.95rem; margin-bottom: 0.5rem; }
+        .source-column cite { font-size: 0.8rem; color: var(--ink-light); }
+        .info-card {
+            background: rgba(44, 24, 16, 0.05);
+            border: 1px solid rgba(139, 35, 35, 0.2);
+            border-radius: 4px;
+            padding: 1.25rem;
+            margin: 1.5rem 0;
+        }
+        .parchment.islamic .info-card {
+            background: rgba(26, 92, 58, 0.05);
+            border-color: rgba(26, 92, 58, 0.2);
+        }
+        .info-card-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            color: var(--blood);
+            margin-bottom: 0.75rem;
+        }
+        .parchment.islamic .info-card-title { color: var(--islamic-green); }
+        .info-card-content { font-size: 0.95rem; }
+        .choices-container { margin-top: 2rem; }
+        .choices-title {
+            font-family: 'Cinzel', serif;
+            text-align: center;
+            color: var(--ink);
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(180deg, #faf6ed 0%, #f0e6d0 100%);
+            border: 2px solid var(--ink-light);
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: left;
+            font-family: 'Crimson Text', serif;
+            font-size: 1.05rem;
+            color: var(--ink);
+            transition: all 0.3s ease;
+        }
+        .choice-btn:hover {
+            background: linear-gradient(180deg, #fff 0%, #faf6ed 100%);
+            border-color: var(--gold);
+            transform: translateX(5px);
+        }
+        .stats-panel {
+            background: linear-gradient(180deg, #2c1810 0%, #1a0f0a 100%);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+        .stat-item { text-align: center; }
+        .stat-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+        .stat-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.25rem;
+        }
+        .stat-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+        .stat-fill.faith { background: linear-gradient(90deg, #6b5b95, #a084ca); }
+        .stat-fill.honor { background: linear-gradient(90deg, #c9a227, #e8c547); }
+        .stat-fill.survival { background: linear-gradient(90deg, #8b4513, #cd853f); }
+        .stat-fill.understanding { background: linear-gradient(90deg, #2e8b57, #3cb371); }
+        .stat-value { font-size: 0.8rem; color: var(--parchment-dark); }
+        .dialogue {
+            background: rgba(139, 35, 35, 0.05);
+            border-radius: 4px;
+            padding: 1.25rem;
+            margin: 1.5rem 0;
+        }
+        .parchment.islamic .dialogue { background: rgba(26, 92, 58, 0.05); }
+        .dialogue-speaker {
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+            color: var(--blood);
+            margin-bottom: 0.5rem;
+        }
+        .parchment.islamic .dialogue-speaker { color: var(--islamic-green); }
+        .dialogue-text { font-style: italic; padding-left: 1rem; }
+        .map-container {
+            background: linear-gradient(135deg, #e8dcc4 0%, #d4c4a8 100%);
+            border: 2px solid var(--ink-light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            text-align: center;
+        }
+        .map-title { font-family: 'Cinzel', serif; font-size: 1rem; color: var(--ink); margin-bottom: 1rem; }
+        .map-route {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .map-point {
+            background: var(--ink);
+            color: var(--parchment);
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        .map-point.current { background: var(--blood); box-shadow: 0 0 10px rgba(139, 35, 35, 0.5); }
+        .map-point.future { background: rgba(44, 24, 16, 0.3); color: var(--ink-light); }
+        .map-arrow { color: var(--gold); font-size: 1.2rem; }
+        .timeline { position: relative; padding-left: 2rem; margin: 1.5rem 0; }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, var(--gold), var(--blood));
+        }
+        .timeline-event {
+            position: relative;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: rgba(201, 162, 39, 0.05);
+            border-radius: 0 4px 4px 0;
+        }
+        .timeline-event::before {
+            content: '';
+            position: absolute;
+            left: -2rem; top: 50%;
+            transform: translateY(-50%);
+            width: 12px; height: 12px;
+            background: var(--gold);
+            border-radius: 50%;
+            border: 2px solid var(--parchment);
+        }
+        .timeline-date { font-family: 'Cinzel', serif; font-size: 0.8rem; color: var(--blood); margin-bottom: 0.25rem; }
+        .timeline-text { font-size: 0.95rem; }
+        .final-summary {
+            background: linear-gradient(135deg, #1a0f0a 0%, #2c1810 100%);
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 1.5rem 0;
+            color: var(--parchment);
+        }
+        .final-title { font-family: 'Cinzel', serif; font-size: 1.5rem; color: var(--gold); text-align: center; margin-bottom: 1.5rem; }
+        .final-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .final-stat { text-align: center; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 4px; }
+        .final-stat-value { font-family: 'Cinzel', serif; font-size: 1.8rem; color: var(--gold); }
+        .final-stat-label { font-size: 0.8rem; color: var(--parchment-dark); }
+        .final-text { text-align: center; font-style: italic; }
+        .btn-continue {
+            display: block;
+            width: fit-content;
+            margin: 2rem auto 0;
+            padding: 0.75rem 2rem;
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            background: transparent;
+            color: var(--blood);
+            border: 2px solid var(--blood);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        .btn-continue:hover { background: var(--blood); color: var(--parchment); }
+        .quiz-section { margin-top: 2rem; padding-top: 2rem; border-top: 2px solid var(--gold); }
+        .quiz-question { margin-bottom: 2rem; }
+        .quiz-question-text { font-weight: 600; margin-bottom: 1rem; }
+        .quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+        .quiz-option {
+            padding: 0.75rem 1rem;
+            background: rgba(255,255,255,0.5);
+            border: 1px solid var(--ink-light);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .quiz-option:hover { background: rgba(201, 162, 39, 0.2); }
+        .quiz-option.correct { background: rgba(46, 139, 87, 0.3); border-color: #2e8b57; }
+        .quiz-option.incorrect { background: rgba(139, 35, 35, 0.2); border-color: var(--blood); }
+        .quiz-feedback { margin-top: 1rem; padding: 1rem; border-radius: 4px; display: none; }
+        .quiz-feedback.show { display: block; }
+        .quiz-feedback.correct { background: rgba(46, 139, 87, 0.1); border-left: 4px solid #2e8b57; }
+        .quiz-feedback.incorrect { background: rgba(139, 35, 35, 0.1); border-left: 4px solid var(--blood); }
+        .fade-in { animation: fadeIn 0.8s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 700px) {
+            .parchment { padding: 1.5rem; }
+            .sources-comparison { grid-template-columns: 1fr; }
+            .stats-panel { grid-template-columns: repeat(2, 1fr); }
+        }
+    
+        /* Navigation entre épisodes */
+        .episode-navigation { display: flex; justify-content: space-between; align-items: center; max-width: 900px; margin: 2rem auto; padding: 1.5rem; background: linear-gradient(180deg, #2c1810 0%, #1a0f0a 100%); border-radius: 8px; gap: 1rem; flex-wrap: wrap; }
+        .nav-link { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; background: transparent; border: 2px solid var(--gold); border-radius: 4px; color: var(--gold); text-decoration: none; font-family: 'Cinzel', serif; font-size: 0.9rem; transition: all 0.3s ease; }
+        .nav-link:hover { background: var(--gold); color: var(--ink); }
+        .nav-link.disabled { opacity: 0.3; pointer-events: none; }
+        .nav-link.home { border-color: var(--parchment-dark); color: var(--parchment-dark); }
+        .nav-link.home:hover { background: var(--parchment-dark); color: var(--ink); }
+        .nav-current { text-align: center; color: var(--parchment-dark); font-size: 0.85rem; flex: 1; min-width: 150px; }
+        .nav-current strong { display: block; color: var(--gold); font-family: 'Cinzel', serif; font-size: 1rem; margin-bottom: 0.25rem; }
+        @media (max-width: 600px) { .episode-navigation { flex-direction: column; } .nav-link { width: 100%; justify-content: center; } }
+    </style>
+</head>
+<body>
+    <div class="title-screen" id="titleScreen">
+        <div class="title-icon">🚶‍♂️⛰️</div>
+        <h1 class="title-main">Marcher</h1>
+        <p class="title-sub">Le Chemin de Jérusalem — 1096-1099</p>
+        <div class="title-recap">
+            <div class="title-recap-header">📜 Précédemment...</div>
+            <p>Novembre 1095. Le pape Urbain II a lancé l'appel à la croisade à Clermont. Tu es Arnaud de Mézières, jeune chevalier sans terre, et tu as pris la croix. Tu as quitté la France avec l'armée de Raymond de Saint-Gilles. Devant toi : 4 000 km d'inconnu.</p>
+        </div>
+        <p class="title-intro">
+            Dans cet épisode, tu vas traverser l'Europe et l'Anatolie, découvrir Byzance, 
+            et voir le monde à travers les yeux de ceux que tu appelles "Sarrasins"...
+        </p>
+        <button class="btn-start" onclick="startGame()">Reprendre la route</button>
+        <nav class="episode-navigation" style="margin-top: 2rem; background: transparent; padding: 1rem;">
+            <a href="croisades-partir.html" class="nav-link">← Épisode 1</a>
+            <a href="index.html" class="nav-link home">🏠 Menu</a>
+            <a href="croisades-durer.html" class="nav-link">Épisode 3 →</a>
+        </nav>
+    </div>
+    <div class="game-container" id="gameContainer"></div>
+    <script>
+        const gameState = {
+            currentScene: 0,
+            perspective: 'christian',
+            stats: { faith: 50, honor: 50, survival: 50, understanding: 20 },
+            choices: []
+        };
+
+        const scenes = [
+            // SCENE 0: Traversée des Balkans
+            {
+                perspective: "christian",
+                chapter: "Chapitre I",
+                title: "La traversée des Balkans",
+                content: `
+                    <div class="map-container">
+                        <div class="map-title">Ta progression — Automne 1096</div>
+                        <div class="map-route">
+                            <span class="map-point">France</span>
+                            <span class="map-arrow">→</span>
+                            <span class="map-point">Italie</span>
+                            <span class="map-arrow">→</span>
+                            <span class="map-point current">Balkans</span>
+                            <span class="map-arrow">→</span>
+                            <span class="map-point future">Constantinople</span>
+                            <span class="map-arrow">→</span>
+                            <span class="map-point future">Jérusalem</span>
+                        </div>
+                    </div>
+                    <p class="narrative">Cela fait trois mois que tu marches. Trois mois de routes boueuses, de cols enneigés. L'armée du comte Raymond serpente à travers les Balkans.</p>
+                    <p class="narrative">Les nouvelles de l'avant sont terrifiantes. La <span class="highlight">"croisade des pauvres"</span> de Pierre l'Ermite a été anéantie en Anatolie. Des milliers de paysans massacrés par les Turcs.</p>
+                    <div class="source-box">
+                        <div class="source-label">Source historique</div>
+                        <p class="source-text">« Les Turcs fondirent sur eux comme des loups sur des agneaux. De ces milliers de pauvres gens partis pour délivrer le tombeau du Christ, il n'en revint pas trois cents. »</p>
+                        <p class="source-ref">— Albert d'Aix, vers 1120</p>
+                        <div class="source-critical">
+                            <div class="source-critical-title">🔍 Regard critique</div>
+                            Albert d'Aix écrit 25 ans après. Les chiffres sont exagérés, mais le désastre est réel.
+                        </div>
+                    </div>
+                    <div class="dialogue">
+                        <p class="dialogue-speaker">Hugues, un chevalier provençal</p>
+                        <p class="dialogue-text">« Pierre l'Ermite n'avait que des gueux. Nous, nous sommes des chevaliers ! »</p>
+                    </div>
+                `,
+                choices: [
+                    { text: "« Dieu nous protégera. »", next: 1, effects: { faith: +10 } },
+                    { text: "« Il faut mieux rationner les vivres. »", next: 1, effects: { survival: +10 } },
+                    { text: "Observer et apprendre en silence.", next: 1, effects: { understanding: +5 } }
+                ]
+            },
+            // SCENE 1: Constantinople
+            {
+                perspective: "christian",
+                chapter: "Chapitre II",
+                title: "Constantinople la Magnifique",
+                content: `
+                    <div class="map-container">
+                        <div class="map-title">Décembre 1096</div>
+                        <div class="map-route">
+                            <span class="map-point">France</span>
+                            <span class="map-arrow">→</span>
+                            <span class="map-point">Balkans</span>
+                            <span class="map-arrow">→</span>
+                            <span class="map-point current">Constantinople</span>
+                            <span class="map-arrow">→</span>
+                            <span class="map-point future">Jérusalem</span>
+                        </div>
+                    </div>
+                    <p class="narrative">Tu ne t'y étais pas préparé. <span class="highlight">Constantinople</span> s'étend devant toi, immense. Des dômes dorés, des palais de marbre. On dit qu'il y a un million d'habitants. Paris en compte vingt mille.</p>
+                    <div class="info-card">
+                        <div class="info-card-title">🏛️ Constantinople en 1096</div>
+                        <div class="info-card-content">
+                            <strong>Population :</strong> 400 000 à 500 000 habitants<br>
+                            <strong>Religion :</strong> Chrétienne orthodoxe (différente du catholicisme)<br>
+                            <strong>Sainte-Sophie :</strong> La plus grande église du monde
+                        </div>
+                    </div>
+                    <p class="narrative">L'empereur <span class="highlight">Alexis Comnène</span> exige que les chefs croisés lui prêtent serment. Les terres reconquises devront lui être rendues.</p>
+                    <div class="dialogue">
+                        <p class="dialogue-speaker">Un chevalier normand</p>
+                        <p class="dialogue-text">« Prêter serment à ce Grec ? Lui rendre nos conquêtes ? Jamais ! »</p>
+                    </div>
+                `,
+                choices: [
+                    { text: "« L'empereur est chrétien. Prêtons serment. »", next: 2, effects: { understanding: +15, honor: -5 } },
+                    { text: "« Ces Grecs sont des schismatiques ! »", next: 2, effects: { faith: +10, understanding: -10 } },
+                    { text: "« Promettons... mais gardons nos options. »", next: 2, effects: { survival: +10 } }
+                ]
+            },
+            // SCENE 2: Le schisme
+            {
+                perspective: "christian",
+                chapter: "Chapitre II",
+                title: "Deux christianismes",
+                content: `
+                    <p class="narrative">Tu découvres que les Byzantins sont des chrétiens... différents. Leurs prêtres portent la barbe. Leur liturgie est en grec. Leurs églises sont couvertes d'<span class="highlight">icônes</span>.</p>
+                    <div class="info-card">
+                        <div class="info-card-title">⛪ Le Grand Schisme de 1054</div>
+                        <div class="info-card-content">
+                            <strong>Église catholique :</strong> Pape de Rome, latin<br>
+                            <strong>Église orthodoxe :</strong> Patriarche de Constantinople, grec<br>
+                            <em>Les deux s'accusent d'hérésie mais partagent la foi en Christ.</em>
+                        </div>
+                    </div>
+                    <div class="source-box">
+                        <div class="source-label">Source — Point de vue byzantin</div>
+                        <p class="source-text">« Ces Celtes sont des hommes insolents, d'une avidité insatiable. L'empereur les traita avec bienveillance, mais ils le payèrent d'ingratitude. »</p>
+                        <p class="source-ref">— Anne Comnène, L'Alexiade, vers 1148</p>
+                        <div class="source-critical">
+                            <div class="source-critical-title">🔍 Regard critique</div>
+                            Anne est la fille d'Alexis. Elle méprise les "barbares" occidentaux et défend son père.
+                        </div>
+                    </div>
+                `,
+                choices: [{ text: "Traverser vers l'Anatolie", next: 3 }]
+            },
+            // SCENE 3: Anatolie
+            {
+                perspective: "christian",
+                chapter: "Chapitre III",
+                title: "L'enfer anatolien",
+                content: `
+                    <div class="map-container">
+                        <div class="map-title">Été 1097</div>
+                        <div class="map-route">
+                            <span class="map-point">Constantinople</span>
+                            <span class="map-arrow">→</span>
+                            <span class="map-point">Nicée</span>
+                            <span class="map-arrow">→</span>
+                            <span class="map-point current">Anatolie</span>
+                            <span class="map-arrow">→</span>
+                            <span class="map-point future">Antioche</span>
+                        </div>
+                    </div>
+                    <p class="narrative">Les Turcs combattent différemment. Leurs cavaliers légers tournent autour de vous, décochant des flèches, refusant le combat rapproché.</p>
+                    <div class="info-card">
+                        <div class="info-card-title">⚔️ Deux façons de combattre</div>
+                        <div class="info-card-content">
+                            <strong>Chevaliers francs :</strong> Cavalerie lourde, charge frontale<br>
+                            <strong>Cavaliers turcs :</strong> Cavalerie légère, arc composite, harcèlement
+                        </div>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-event">
+                            <div class="timeline-date">Juin 1097</div>
+                            <div class="timeline-text">Victoire de Dorylée, mais pertes lourdes.</div>
+                        </div>
+                        <div class="timeline-event">
+                            <div class="timeline-date">Juillet-Août 1097</div>
+                            <div class="timeline-text">Traversée du plateau. Chaleur, soif, chevaux morts.</div>
+                        </div>
+                    </div>
+                    <div class="source-box">
+                        <div class="source-label">Source historique</div>
+                        <p class="source-text">« La soif était si grande que les hommes buvaient le sang de leurs chevaux. »</p>
+                        <p class="source-ref">— Gesta Francorum, vers 1100</p>
+                    </div>
+                    <p class="narrative">Ton écuyer Gautier s'effondre de fièvre. L'eau est rationnée.</p>
+                `,
+                choices: [
+                    { text: "Lui donner ta ration d'eau.", next: 4, effects: { honor: +15, survival: -10 } },
+                    { text: "Garder ta ration — tu dois survivre.", next: 4, effects: { survival: +10, honor: -10 } },
+                    { text: "Partager équitablement.", next: 4, effects: { honor: +5, survival: +5 } }
+                ]
+            },
+            // SCENE 4: Transition perspective
+            {
+                perspective: "christian",
+                chapter: "Interlude",
+                title: "Un autre regard",
+                content: `
+                    <div style="text-align: center; padding: 2rem; background: rgba(26, 92, 58, 0.1); border-radius: 8px; margin: 2rem 0;">
+                        <p style="font-family: 'Cinzel', serif; font-size: 1.3rem; color: var(--islamic-green); margin-bottom: 1rem;">☪ Changement de perspective</p>
+                        <p style="font-style: italic;">Pendant que les Francs traversent l'Anatolie, que se passe-t-il de l'autre côté ? Tu vas découvrir les événements à travers les yeux d'Ahmad ibn Yusuf, marchand de Damas...</p>
+                    </div>
+                `,
+                choices: [{ text: "Découvrir l'autre perspective", next: 5 }]
+            },
+            // SCENE 5: Ahmad à Damas
+            {
+                perspective: "muslim",
+                chapter: "فصل أول",
+                title: "Damas, perle de l'Orient",
+                content: `
+                    <p class="narrative">Je suis <span class="highlight">Ahmad ibn Yusuf</span>, marchand à Damas. Mon père commerçait avec Bagdad et Le Caire. J'ai 35 ans, une femme, quatre enfants, et une vie prospère.</p>
+                    <p class="narrative">Jusqu'à ce que les <span class="arabic-term">Franj</span> arrivent.</p>
+                    <div class="info-card">
+                        <div class="info-card-title">🌍 Le monde musulman en 1097</div>
+                        <div class="info-card-content">
+                            <strong>Sciences :</strong> Algèbre, médecine, astronomie — en avance sur l'Europe<br>
+                            <strong>Commerce :</strong> Routes de la soie, épices, de l'Espagne à la Chine<br>
+                            <strong>Villes :</strong> Bagdad 500 000 hab., Le Caire 400 000<br>
+                            <strong>Division :</strong> Califats rivaux (Bagdad sunnite, Caire chiite)
+                        </div>
+                    </div>
+                    <div class="dialogue">
+                        <p class="dialogue-speaker">Mon cousin Rashid</p>
+                        <p class="dialogue-text">« Ce ne sont pas des Byzantins. Ils portent des croix cousues. Ils disent venir reprendre Jérusalem. »</p>
+                    </div>
+                    <div class="dialogue">
+                        <p class="dialogue-speaker">Ahmad</p>
+                        <p class="dialogue-text">« Jérusalem ? Mais les chrétiens y vont en pèlerinage depuis toujours. Pourquoi une armée ? »</p>
+                    </div>
+                `,
+                choices: [{ text: "Continuer", next: 6 }]
+            },
+            // SCENE 6: Regard musulman
+            {
+                perspective: "muslim",
+                chapter: "فصل ثاني",
+                title: "Les Franj vus par les Arabes",
+                content: `
+                    <div class="source-box">
+                        <div class="source-label">Source arabe</div>
+                        <p class="source-text">« Les Franj ne connaissent ni la propreté ni la médecine. Mais au combat, ils sont comme des lions. Leur courage n'a d'égal que leur stupidité. »</p>
+                        <p class="source-ref">— Usama ibn Munqidh, vers 1175</p>
+                        <div class="source-critical">
+                            <div class="source-critical-title">🔍 Regard critique</div>
+                            Usama a côtoyé les Francs. Son récit mêle mépris culturel et respect militaire.
+                        </div>
+                    </div>
+                    <div class="sources-comparison">
+                        <div class="source-column christian">
+                            <div class="source-column-title">✝ Vue chrétienne</div>
+                            <blockquote>« Les infidèles occupent le tombeau de Notre Seigneur et persécutent les pèlerins. »</blockquote>
+                        </div>
+                        <div class="source-column muslim">
+                            <div class="source-column-title">☪ Vue musulmane</div>
+                            <blockquote>« Les chrétiens de Jérusalem vivaient en paix. Pourquoi cette invasion ? »</blockquote>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-title">🕌 Jérusalem avant les croisades</div>
+                        <div class="info-card-content">
+                            Ville sainte pour trois religions. Sous domination musulmane depuis 638, les pèlerins chrétiens pouvaient généralement visiter.
+                        </div>
+                    </div>
+                `,
+                choices: [
+                    { text: "« Ces Franj sont des barbares. »", next: 7, effects: { understanding: +5 } },
+                    { text: "« Il faut comprendre l'ennemi. »", next: 7, effects: { understanding: +15 } },
+                    { text: "« Nos princes ne s'unissent pas face à la menace. »", next: 7, effects: { understanding: +10 } }
+                ]
+            },
+            // SCENE 7: Siège d'Antioche
+            {
+                perspective: "christian",
+                chapter: "Chapitre IV",
+                title: "Le siège d'Antioche",
+                content: `
+                    <p class="narrative">Retour dans la peau d'Arnaud. Octobre 1097. L'armée arrive devant <span class="highlight">Antioche</span> — murailles gigantesques, 400 tours. Le siège durera <strong>huit mois</strong>.</p>
+                    <div class="info-card">
+                        <div class="info-card-title">🏰 Antioche</div>
+                        <div class="info-card-content">
+                            Population : ~100 000 • Murailles : 12 km • 400 tours<br>
+                            Gouverneur : Yaghi-Siyan, émir turc
+                        </div>
+                    </div>
+                    <div class="source-box">
+                        <div class="source-label">Source historique</div>
+                        <p class="source-text">« Beaucoup moururent de faim. La chair d'un âne se vendait huit sous. Certains, dit-on, mangèrent les corps des Turcs. »</p>
+                        <p class="source-ref">— Gesta Francorum</p>
+                    </div>
+                    <p class="narrative">Juin 1098. <span class="highlight">Bohémond</span> a trouvé un traître : Firouz, un armurier, accepte d'ouvrir une porte.</p>
+                `,
+                choices: [
+                    { text: "« La ruse est une arme. Prenons la ville ! »", next: 8, effects: { survival: +10 } },
+                    { text: "« Faire confiance à un traître ? C'est risqué. »", next: 8, effects: { honor: +5 } }
+                ]
+            },
+            // SCENE 8: Prise d'Antioche et Sainte Lance
+            {
+                perspective: "christian",
+                chapter: "Chapitre IV",
+                title: "La chute d'Antioche",
+                content: `
+                    <p class="narrative">3 juin 1098, à l'aube. Tu escalades les murailles. Ce qui suit est un massacre. Huit mois de frustration explosent.</p>
+                    <p class="narrative">Mais une nouvelle armée approche : <span class="highlight">Kerbogha</span>, émir de Mossoul. Les assiégeants deviennent assiégés.</p>
+                    <p class="narrative">C'est alors que survient un "miracle"...</p>
+                    <div class="source-box">
+                        <div class="source-label">La Sainte Lance</div>
+                        <p class="source-text">« Un paysan affirma que saint André lui avait révélé où se trouvait la lance qui avait percé le Christ. On creusa et l'on trouva effectivement une lance. »</p>
+                        <p class="source-ref">— Raymond d'Aguilers</p>
+                        <div class="source-critical">
+                            <div class="source-critical-title">🔍 Miracle ou supercherie ?</div>
+                            Certains chroniqueurs doutent. Mais l'effet sur le moral est réel : galvanisés, les croisés chargent et mettent Kerbogha en déroute.
+                        </div>
+                    </div>
+                `,
+                choices: [{ text: "Continuer vers Jérusalem", next: 9 }]
+            },
+            // SCENE 9: Vue musulmane sur Antioche
+            {
+                perspective: "muslim",
+                chapter: "فصل ثالث",
+                title: "La chute vue de Damas",
+                content: `
+                    <p class="narrative">Je suis Ahmad. La nouvelle nous parvient comme un coup de tonnerre. Antioche est tombée. L'armée de Kerbogha a été mise en déroute.</p>
+                    <div class="dialogue">
+                        <p class="dialogue-speaker">Un marchand d'Alep</p>
+                        <p class="dialogue-text">« Kerbogha était trop sûr de lui. Ses émirs se disputaient le butin avant la bataille. »</p>
+                    </div>
+                    <div class="source-box">
+                        <div class="source-label">Source arabe</div>
+                        <p class="source-text">« Si les musulmans avaient été unis, jamais les Franj n'auraient conquis une seule ville. Mais les querelles entre nos princes étaient telles qu'ils préféraient parfois s'allier avec les infidèles. »</p>
+                        <p class="source-ref">— Ibn al-Athir, vers 1230</p>
+                    </div>
+                    <p class="narrative">Les réfugiés racontent les massacres. Un vieillard me dit : « Ils ont tué mon fils. Il avait douze ans. »</p>
+                `,
+                choices: [
+                    { text: "« Il faut fuir avec nos familles. »", next: 10, effects: { survival: +10 } },
+                    { text: "« Il faut organiser la défense. »", next: 10, effects: { honor: +10 } }
+                ]
+            },
+            // SCENE 10: Jérusalem en vue
+            {
+                perspective: "christian",
+                chapter: "Chapitre V",
+                title: "En vue de Jérusalem",
+                content: `
+                    <p class="narrative">7 juin 1099. Tu la vois enfin. <span class="highlight">Jérusalem</span>. La Ville Sainte.</p>
+                    <div class="source-box">
+                        <div class="source-label">Source historique</div>
+                        <p class="source-text">« Quand nous vîmes Jérusalem, nous pleurâmes de joie. Beaucoup baisèrent la terre. »</p>
+                        <p class="source-ref">— Raymond d'Aguilers</p>
+                    </div>
+                    <p class="narrative">L'armée n'est plus que l'ombre d'elle-même. Sur 30 000 combattants partis, il en reste 12 000. Le 15 juillet, la muraille est franchie.</p>
+                `,
+                choices: [{ text: "Entrer dans Jérusalem", next: 11 }]
+            },
+            // SCENE 11: Massacre de Jérusalem
+            {
+                perspective: "christian",
+                chapter: "Chapitre V",
+                title: "Le sang de Jérusalem",
+                content: `
+                    <p class="narrative">Ce qui se passe te hantera toujours. Le massacre dure deux jours. Musulmans et juifs tués sans distinction.</p>
+                    <div class="sources-comparison">
+                        <div class="source-column christian">
+                            <div class="source-column-title">✝ Source chrétienne</div>
+                            <blockquote>« On chevauchait dans le sang jusqu'aux genoux des chevaux. Juste jugement de Dieu ! »</blockquote>
+                            <cite>— Raymond d'Aguilers</cite>
+                        </div>
+                        <div class="source-column muslim">
+                            <div class="source-column-title">☪ Source musulmane</div>
+                            <blockquote>« Les Franj tuèrent plus de soixante-dix mille personnes dans la mosquée. »</blockquote>
+                            <cite>— Ibn al-Athir (chiffre exagéré)</cite>
+                        </div>
+                    </div>
+                    <div class="source-box">
+                        <div class="source-label">Analyse critique</div>
+                        <div class="source-critical">
+                            <div class="source-critical-title">🔍 Que s'est-il passé ?</div>
+                            Un massacre a eu lieu. "Le sang jusqu'aux genoux" est une image biblique, pas un fait. Les 70 000 morts sont impossibles. Mais des milliers de civils ont été tués.
+                        </div>
+                    </div>
+                `,
+                choices: [
+                    { text: "J'ai participé — c'était la volonté de Dieu.", next: 12, effects: { faith: +10, understanding: -15 } },
+                    { text: "Je me suis retiré, écœuré.", next: 12, effects: { honor: +10, understanding: +10 } },
+                    { text: "J'ai cherché le butin — après trois ans...", next: 12, effects: { survival: +10 } }
+                ]
+            },
+            // SCENE 12: Épilogue
+            {
+                perspective: "christian",
+                chapter: "Épilogue",
+                title: "Que reste-t-il ?",
+                content: `
+                    <p class="narrative">22 juillet 1099. Godefroy de Bouillon est élu "Avoué du Saint-Sépulcre".</p>
+                    <div class="info-card">
+                        <div class="info-card-title">📜 Ce qui naît de la croisade</div>
+                        <div class="info-card-content">
+                            <strong>États latins :</strong> Royaume de Jérusalem, Principauté d'Antioche, Comtés de Tripoli et d'Édesse<br>
+                            <strong>Ordres militaires :</strong> Templiers (1119), Hospitaliers<br>
+                            <em>Ces États survivront près de 200 ans.</em>
+                        </div>
+                    </div>
+                    <div class="source-box">
+                        <div class="source-label">Réflexion finale</div>
+                        <div class="source-critical">
+                            <div class="source-critical-title">🔍 La mémoire des croisades</div>
+                            En Occident : longtemps glorifiées, aujourd'hui étudiées avec nuance.<br>
+                            Dans le monde arabe : perçues comme une agression. Le mot "croisé" garde une charge négative.
+                        </div>
+                    </div>
+                `,
+                choices: [{ text: "Voir le bilan", next: "summary" }]
+            }
+        ];
+
+        const quizQuestions = [
+            {
+                question: "Pourquoi les relations croisés-Byzantins étaient-elles tendues ?",
+                options: ["Les Byzantins étaient musulmans", "Le schisme de 1054 et le mépris mutuel", "Les Byzantins avaient appelé les Turcs", "Les croisés voulaient détruire Constantinople"],
+                correct: 1,
+                explanation: "Le Grand Schisme de 1054 avait séparé les deux Églises. Les Byzantins voyaient les Occidentaux comme des barbares."
+            },
+            {
+                question: "Quel avantage militaire avaient les Turcs ?",
+                options: ["Des armures plus solides", "Des forteresses", "Une cavalerie légère avec arc composite", "Des armes à feu"],
+                correct: 2,
+                explanation: "Les cavaliers turcs pratiquaient le harcèlement et la feinte de fuite, évitant le combat rapproché."
+            },
+            {
+                question: "Pourquoi le monde musulman n'a-t-il pas repoussé la croisade ?",
+                options: ["Armées trop faibles", "Ils ne savaient pas combattre", "Division entre pouvoirs rivaux", "Ils avaient abandonné Jérusalem"],
+                correct: 2,
+                explanation: "Le monde musulman était fragmenté : califats rivaux, émirs en conflit. Kerbogha a été abandonné par ses alliés."
+            },
+            {
+                question: "Qu'est-ce que la 'Sainte Lance' d'Antioche ?",
+                options: ["Une arme magique", "La lance qui aurait percé le Christ, trouvée après une vision", "Une lance turque", "Un symbole du pape"],
+                correct: 1,
+                explanation: "Un paysan affirma avoir eu une vision. Une lance fut trouvée. Miracle ou mise en scène ? L'effet sur le moral fut réel."
+            },
+            {
+                question: "Pourquoi croiser sources chrétiennes et musulmanes ?",
+                options: ["Les sources musulmanes sont toujours vraies", "Les sources chrétiennes sont fausses", "Chaque source a ses biais", "Les professeurs l'exigent"],
+                correct: 2,
+                explanation: "Chaque chroniqueur écrit depuis son point de vue. En comparant, on identifie ce qui est probable."
+            }
+        ];
+
+        function startGame() {
+            document.getElementById('titleScreen').style.display = 'none';
+            document.getElementById('gameContainer').classList.add('active');
+            renderScene(0);
+        }
+
+        function renderScene(idx) {
+            if (idx === "summary") { renderSummary(); return; }
+            if (idx === "quiz") { renderQuiz(); return; }
+            
+            const scene = scenes[idx];
+            gameState.currentScene = idx;
+            gameState.perspective = scene.perspective || 'christian';
+            
+            const isIslamic = gameState.perspective === 'muslim';
+            const pClass = isIslamic ? 'parchment islamic' : 'parchment';
+            const pText = isIslamic ? '☪ Ahmad ibn Yusuf — Damas' : '✝ Arnaud de Mézières';
+            
+            document.getElementById('gameContainer').innerHTML = `
+                <div class="perspective-indicator ${gameState.perspective}">${pText}</div>
+                <div class="stats-panel">
+                    <div class="stat-item"><div class="stat-label">Foi</div><div class="stat-bar"><div class="stat-fill faith" style="width:${gameState.stats.faith}%"></div></div><div class="stat-value">${gameState.stats.faith}%</div></div>
+                    <div class="stat-item"><div class="stat-label">Honneur</div><div class="stat-bar"><div class="stat-fill honor" style="width:${gameState.stats.honor}%"></div></div><div class="stat-value">${gameState.stats.honor}%</div></div>
+                    <div class="stat-item"><div class="stat-label">Survie</div><div class="stat-bar"><div class="stat-fill survival" style="width:${gameState.stats.survival}%"></div></div><div class="stat-value">${gameState.stats.survival}%</div></div>
+                    <div class="stat-item"><div class="stat-label">Compréhension</div><div class="stat-bar"><div class="stat-fill understanding" style="width:${gameState.stats.understanding}%"></div></div><div class="stat-value">${gameState.stats.understanding}%</div></div>
+                </div>
+                <div class="${pClass} fade-in">
+                    <div class="chapter-header">
+                        <div class="chapter-number">${scene.chapter}</div>
+                        <h2 class="chapter-title">${scene.title}</h2>
+                    </div>
+                    ${scene.content}
+                    ${scene.choices ? `<div class="choices-container"><p class="choices-title">${isIslamic ? 'Que penses-tu ?' : 'Que fais-tu ?'}</p>${scene.choices.map((c,i) => `<button class="choice-btn" onclick="choose(${i})">${c.text}</button>`).join('')}</div>` : ''}
+                </div>
+            `;
+            window.scrollTo({top: 0, behavior: 'smooth'});
+            
+            // Ajouter la navigation
+            const navHtml = `<nav class="episode-navigation">
+                <a href="croisades-partir.html" class="nav-link">← Épisode 1</a>
+                <div class="nav-current"><strong>Épisode 2</strong>Marcher (1096-1099)</div>
+                <a href="croisades-durer.html" class="nav-link">Épisode 3 →</a>
+            </nav>`;
+            document.getElementById('gameContainer').innerHTML += navHtml;
+        }
+
+        function choose(i) {
+            const choice = scenes[gameState.currentScene].choices[i];
+            if (choice.effects) {
+                for (const [k,v] of Object.entries(choice.effects)) {
+                    gameState.stats[k] = Math.max(0, Math.min(100, gameState.stats[k] + v));
+                }
+            }
+            renderScene(choice.next);
+        }
+
+        function renderSummary() {
+            const s = gameState.stats;
+            const max = Object.entries(s).reduce((a,b) => a[1] > b[1] ? a : b);
+            const profiles = {
+                faith: ["Le Pèlerin Fervent", "Ta foi t'a porté. Mais as-tu vu l'humanité de l'autre ?"],
+                honor: ["Le Chevalier Intègre", "Tu as gardé ton honneur, même dans l'horreur."],
+                survival: ["Le Survivant", "Ni héros ni monstre — un homme qui voulait rentrer."],
+                understanding: ["L'Observateur", "Tu as appris à voir au-delà des apparences."]
+            };
+            const [title, desc] = profiles[max[0]] || profiles.survival;
+            
+            document.getElementById('gameContainer').innerHTML = `
+                <div class="parchment fade-in">
+                    <div class="chapter-header"><div class="chapter-number">Bilan</div><h2 class="chapter-title">Ton parcours</h2></div>
+                    <div class="final-summary">
+                        <h3 class="final-title">${title}</h3>
+                        <div class="final-stats">
+                            <div class="final-stat"><div class="final-stat-value">${s.faith}%</div><div class="final-stat-label">Foi</div></div>
+                            <div class="final-stat"><div class="final-stat-value">${s.honor}%</div><div class="final-stat-label">Honneur</div></div>
+                            <div class="final-stat"><div class="final-stat-value">${s.survival}%</div><div class="final-stat-label">Survie</div></div>
+                            <div class="final-stat"><div class="final-stat-value">${s.understanding}%</div><div class="final-stat-label">Compréhension</div></div>
+                        </div>
+                        <p class="final-text">${desc}</p>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-title">📚 Ce que tu as appris</div>
+                        <div class="info-card-content">
+                            <strong>Le voyage :</strong> 4 000 km, trois ans, des milliers de morts.<br><br>
+                            <strong>Les Byzantins :</strong> Chrétiens différents, civilisation avancée, alliés méfiants.<br><br>
+                            <strong>Le monde musulman :</strong> Brillant mais divisé.<br><br>
+                            <strong>Les sources :</strong> Chaque chroniqueur a son point de vue.
+                        </div>
+                    </div>
+                    <button class="btn-continue" onclick="renderQuiz()">Tester tes connaissances →</button>
+                </div>
+            `;
+        }
+
+        function renderQuiz() {
+            document.getElementById('gameContainer').innerHTML = `
+                <div class="parchment fade-in">
+                    <div class="chapter-header"><div class="chapter-number">Évaluation</div><h2 class="chapter-title">Quiz</h2></div>
+                    <div class="quiz-section">
+                        ${quizQuestions.map((q,qi) => `
+                            <div class="quiz-question" id="q${qi}">
+                                <p class="quiz-question-text">${qi+1}. ${q.question}</p>
+                                <div class="quiz-options">${q.options.map((o,oi) => `<div class="quiz-option" onclick="checkQ(${qi},${oi})">${o}</div>`).join('')}</div>
+                                <div class="quiz-feedback" id="fb${qi}">${q.explanation}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="btn-continue" onclick="location.reload()">← Recommencer</button>
+                </div>
+            `;
+        }
+
+        function checkQ(qi, oi) {
+            const q = quizQuestions[qi];
+            const opts = document.querySelectorAll(`#q${qi} .quiz-option`);
+            opts.forEach(o => o.style.pointerEvents = 'none');
+            opts[oi].classList.add(oi === q.correct ? 'correct' : 'incorrect');
+            if (oi !== q.correct) opts[q.correct].classList.add('correct');
+            const fb = document.getElementById(`fb${qi}`);
+            fb.classList.add('show', oi === q.correct ? 'correct' : 'incorrect');
+        }
+    </script>
+</body>
+</html>
